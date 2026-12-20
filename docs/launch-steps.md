@@ -39,10 +39,7 @@ This is for receiving. Alert emails go out through Resend in step 5. If you late
 
 ### 6. Put the code on GitHub (5 minutes, free)
 
-The website needs the code on GitHub so Cloudflare can build it.
-
-- **Easiest:** connect GitHub in Claude Duet and ask me to create a private repo called bidro. I’ll upload the code.
-- **By hand:** make a private repo called bidro on github.com, download the bidro code zip from our thread, unzip it, and drag the files into the repo page.
+Done 2026-12-19: the code is in the private repo kwnain/Bidro, and the project is worked on in Claude Code at C:\bidro.
 
 ### 7. Put the website online (15 minutes, free)
 
