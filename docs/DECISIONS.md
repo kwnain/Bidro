@@ -33,4 +33,6 @@ decision changes, add a new one that says what replaced it and why.
 | 2026-12-19 | Supabase project "bidro" in Canada (Central), separate from the older "kwnain's Project"; "Enable RLS on new tables automatically" ticked | Data stays in Canada; RLS on by default is a safety net on top of the migration's own policies |
 | 2026-12-19 | Use Supabase's new secret key (sb_secret_...) in SUPABASE_SERVICE_KEY, not the legacy service_role key | Supabase retires legacy API keys in early 2027 |
 | 2026-12-19 | Added migration 0002 granting table access to service_role only | The project was created with "Grant API access to new tables automatically" off, so the server key got "permission denied"; anon and authenticated stay locked down as in 0001 |
+| 2026-12-19 | Resend sends from bidro.ca with click and open tracking off and receiving off | Tracking rewrites the one-click unsubscribe and button links; receiving would clash with Cloudflare forwarding for hello@bidro.ca |
+| 2026-12-19 | DMARC record added at p=none | Monitoring only to start; tighten to quarantine once sending has run cleanly for a few weeks |
 | 2026-12-19 | Past results show no bidder count and link to canadabuys.canada.ca instead of the notice | The federal award files have neither column; never guess a number |
