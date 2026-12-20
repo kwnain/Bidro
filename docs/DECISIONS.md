@@ -28,3 +28,5 @@ decision changes, add a new one that says what replaced it and why.
 | 2026-12-19 | Everything lives in a private GitHub repo "bidro" worked on with Claude Code | One project folder with lasting context, usable from any computer |
 | 2026-12-19 | Repo is kwnain/Bidro, checked out at C:\bidro on the home PC with core.autocrlf=false | Keeps files byte-for-byte as committed (LF endings) so nothing churns between computers |
 | 2026-12-19 | Dates in emails and notes built as month + day number instead of strftime "%-d" | "%-d" crashes on Windows, and the collector runs on the Windows home PC |
+| 2026-12-19 | Collector waits at least 5 seconds between requests to the same site | CLAUDE.md rule; the awards step was making 5 requests back to back |
+| 2026-12-19 | Past results show no bidder count and link to canadabuys.canada.ca instead of the notice | The federal award files have neither column; never guess a number |

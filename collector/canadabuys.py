@@ -9,6 +9,8 @@ import csv
 import hashlib
 import io
 import re
+import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 
@@ -54,7 +56,22 @@ STATUS = {"open": "open", "expired": "closed", "cancelled": "cancelled", "cancel
 DESCRIPTION_LIMIT = 600  # a short excerpt only, never the full notice
 
 
+MIN_GAP_SECONDS = 5  # CLAUDE.md: one request every few seconds per site
+_last_request = {}  # host -> time.monotonic() of the last request
+
+
+def _wait_turn(url):
+    host = urllib.parse.urlsplit(url).netloc
+    last = _last_request.get(host)
+    if last is not None:
+        wait = MIN_GAP_SECONDS - (time.monotonic() - last)
+        if wait > 0:
+            time.sleep(wait)
+    _last_request[host] = time.monotonic()
+
+
 def download(url, timeout=120):
+    _wait_turn(url)
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         raw = resp.read()

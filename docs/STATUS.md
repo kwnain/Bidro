@@ -14,9 +14,13 @@ Last updated: 2026-12-19
 - Link to Supabase for signups and button answers (collector/supa.py), untested against a real project
 - One-command weekday run: python -m collector nightly (docs/nightly-run.md)
 
-## Never run on real data yet
-The government site is blocked from the cloud, so the first real run happens on the home PC.
-The winner and bidder-count award columns are matched by name: check with `python -m collector award-columns`.
+## First real-data run (home PC, 2026-12-19)
+- `columns`: every tender column Bidro reads is present.
+- `run --full`: 956 open tenders collected into data/bidro.sqlite.
+- `awards`: 5 years of federal award notices, 31,321 results; 13,873 with a usable price, 12,284 matched to a trade.
+- `award-columns`: winner, amount, dates and buyer all found. The award files have no notice link and no bidder-count column at all, so those stay blank (link falls back to canadabuys.canada.ca). Not a mapping bug.
+- Collector now waits 5 seconds between requests to the same site (it used to fire the 5 award downloads back to back).
+- User agent still says "contact via bidro.ca"; switch it to hello@bidro.ca once that inbox exists (Part 1 step 3).
 
 ## Home PC (2026-12-19)
 - Git 2.56 and Python 3.12.10 installed (winget, per-user). GitHub sign-in saved via Git Credential Manager.
@@ -33,7 +37,7 @@ The winner and bidder-count award columns are matched by name: check with `pytho
 6. Cloudflare Pages from the GitHub repo, env vars, custom domain
 7. Optional Claude API key, capped at $10/month
 8. Mailing address for email footers (PO box suggested)
-9. Home PC: install, .env, checks, first email to TEST_EMAIL, Task Scheduler 5:30 a.m. weekdays
+9. Home PC: ~~install~~, .env (created, TEST_EMAIL and keys still to fill), ~~checks~~, first email to TEST_EMAIL, Task Scheduler 5:30 a.m. weekdays
 10. Two weeks of alerts to own inbox, labelling test, then go live (BIDRO_PHASE5=true)
 
 ## Not built yet
