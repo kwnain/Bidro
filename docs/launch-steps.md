@@ -45,7 +45,7 @@ Done 2026-12-19: the code is in the private repo kwnain/Bidro, and the project i
 
 1. In Cloudflare, open Workers & Pages, then Create, then Pages, then Connect to Git, and pick the bidro repo.
 2. Build settings: framework Astro, root directory web, build command npm run build, output directory dist.
-3. Environment variables (Production): SUPABASE\_URL, SUPABASE\_SERVICE\_KEY (press Encrypt), PUBLIC\_MAILING\_ADDRESS (your mailing address from step 9), NODE\_VERSION set to 20. Leave PUBLIC\_BOOKING\_URL empty for now.
+3. Environment variables (Production): SUPABASE\_URL, SUPABASE\_SERVICE\_KEY (press Encrypt), PUBLIC\_MAILING\_ADDRESS (your mailing address from step 9), NODE\_VERSION set to 22 (Astro's dependencies now want Node 22 or newer). Leave PUBLIC\_BOOKING\_URL empty for now.
 4. Press Save and Deploy. When it finishes, open Custom domains and add bidro.ca.
 5. Test it: open bidro.ca, sign up with your own email, then check Supabase, Table Editor, businesses. Your row should be there.
 
