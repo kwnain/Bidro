@@ -37,3 +37,4 @@ decision changes, add a new one that says what replaced it and why.
 | 2026-12-19 | DMARC record added at p=none | Monitoring only to start; tighten to quarantine once sending has run cleanly for a few weeks |
 | 2026-12-19 | Cloudflare Pages builds with NODE_VERSION=22, not 20 | The first build warned that a dependency needs Node 22.19+; no lockfile, so later installs could break on 20 |
 | 2026-12-19 | Past results show no bidder count and link to canadabuys.canada.ca instead of the notice | The federal award files have neither column; never guess a number |
+| 2026-12-20 | Correction: the Dec 19 setup (install, clone to C:\bidro, .env, first real-data run) was on Mohammed's laptop, not the home PC. Rows above that say "home PC" for that setup mean the laptop | Mohammed was working from his laptop and phone. The nightly collector still belongs on the always-on home PC, which needs its own setup and .env |
