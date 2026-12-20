@@ -29,7 +29,7 @@ Last updated: 2026-12-19
 - Stray top-level file "download" (same lines as .gitignore) left in the repo until Mohammed decides.
 
 ## Next steps (in order, details in docs/launch-steps.md)
-1. Buy bidro.ca at Cloudflare (Mohammed) — Cloudflare account made 2026-12-19
+1. ~~Buy bidro.ca at Cloudflare~~ Bought 2026-12-19 (registration finishing at Cloudflare)
 2. ~~Connect GitHub, create private repo, push this code~~ Done: kwnain/Bidro
 3. hello@bidro.ca forwarding (Cloudflare Email Routing)
 4. Supabase project, run the migration
