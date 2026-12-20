@@ -33,7 +33,7 @@ Last updated: 2026-12-19
 2. ~~Connect GitHub, create private repo, push this code~~ Done: kwnain/Bidro
 3. hello@bidro.ca forwarding: set up 2026-12-19 (rule Active, forwards to Mohammed's Gmail, catch-all off). bidro.ca live in DNS; test email to hello@bidro.ca arrived, confirmed working
 4. Supabase: project "bidro" (ref vuybyidsthlhlkzrvamz) created 2026-12-19 in Canada (Central), Free plan; 0001_init.sql and 0002_service_role_grants.sql run, 11 tables with RLS on. SUPABASE_URL and SUPABASE_SERVICE_KEY (new sb_secret_ key) in .env; read test from the home PC returns 200. Anon key not used by the code
-5. Resend: account (kaunainmohammed0, free plan), bidro.ca added 2026-12-19, region North Virginia (no Canada option), click/open tracking off, receiving off. DKIM, send/rsend CNAMEs and DMARC (p=none) added to Cloudflare DNS and resolving; Resend shows DNS verified, final domain verification in progress. API key still to create and paste into .env by Mohammed
+5. Resend: account (kaunainmohammed0, free plan), bidro.ca added 2026-12-19, region North Virginia (no Canada option), click/open tracking off, receiving off. DKIM, send/rsend CNAMEs and DMARC (p=none) added to Cloudflare DNS and resolving; bidro.ca Verified in Resend. Sending-only API key "home-pc" in .env (RESEND_API_KEY). Not yet tested with a real send (step 13)
 6. Cloudflare Pages from the GitHub repo, env vars, custom domain
 7. Optional Claude API key, capped at $10/month
 8. Mailing address for email footers (PO box suggested)
