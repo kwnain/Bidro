@@ -26,3 +26,5 @@ decision changes, add a new one that says what replaced it and why.
 | 2026-12-19 | No public page of won bids; past results stay inside alert emails | Only worth showing wins Bidro helped with |
 | 2026-12-19 | Buy bidro.ca at Cloudflare, not Porkbun | Cloudflare now sells .ca at cost; one account and no nameserver change. (Porkbun was picked Dec 13 for the lowest renewal before this was known) |
 | 2026-12-19 | Everything lives in a private GitHub repo "bidro" worked on with Claude Code | One project folder with lasting context, usable from any computer |
+| 2026-12-19 | Repo is kwnain/Bidro, checked out at C:\bidro on the home PC with core.autocrlf=false | Keeps files byte-for-byte as committed (LF endings) so nothing churns between computers |
+| 2026-12-19 | Dates in emails and notes built as month + day number instead of strftime "%-d" | "%-d" crashes on Windows, and the collector runs on the Windows home PC |

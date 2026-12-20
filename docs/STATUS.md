@@ -18,9 +18,15 @@ Last updated: 2026-12-19
 The government site is blocked from the cloud, so the first real run happens on the home PC.
 The winner and bidder-count award columns are matched by name: check with `python -m collector award-columns`.
 
+## Home PC (2026-12-19)
+- Git 2.56 and Python 3.12.10 installed (winget, per-user). GitHub sign-in saved via Git Credential Manager.
+- Repo cloned to C:\bidro, folder structure restored from the flat web upload (commit "Restore folder structure"), .gitignore added.
+- .venv created, requirements installed, 17 tests pass on Windows (fixed "%-d" date format, which Windows does not support).
+- Stray top-level file "download" (same lines as .gitignore) left in the repo until Mohammed decides.
+
 ## Next steps (in order, details in docs/launch-steps.md)
 1. Buy bidro.ca at Cloudflare (Mohammed) — Cloudflare account made 2026-12-19
-2. Connect GitHub, create private repo "bidro", push this code
+2. ~~Connect GitHub, create private repo, push this code~~ Done: kwnain/Bidro
 3. hello@bidro.ca forwarding (Cloudflare Email Routing)
 4. Supabase project, run the migration
 5. Resend account, verify bidro.ca
