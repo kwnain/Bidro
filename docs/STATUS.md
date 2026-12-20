@@ -31,7 +31,7 @@ Last updated: 2026-12-19
 ## Next steps (in order, details in docs/launch-steps.md)
 1. ~~Buy bidro.ca at Cloudflare~~ Bought 2026-12-19 (registration finishing at Cloudflare)
 2. ~~Connect GitHub, create private repo, push this code~~ Done: kwnain/Bidro
-3. hello@bidro.ca forwarding (Cloudflare Email Routing)
+3. hello@bidro.ca forwarding: set up 2026-12-19 (rule Active, forwards to Mohammed's Gmail, catch-all off). Waiting for bidro.ca to appear in public DNS, then send a test email to confirm
 4. Supabase project, run the migration
 5. Resend account, verify bidro.ca
 6. Cloudflare Pages from the GitHub repo, env vars, custom domain
