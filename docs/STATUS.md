@@ -32,7 +32,7 @@ Last updated: 2026-12-19
 1. ~~Buy bidro.ca at Cloudflare~~ Bought 2026-12-19 (registration finishing at Cloudflare)
 2. ~~Connect GitHub, create private repo, push this code~~ Done: kwnain/Bidro
 3. hello@bidro.ca forwarding: set up 2026-12-19 (rule Active, forwards to Mohammed's Gmail, catch-all off). Waiting for bidro.ca to appear in public DNS, then send a test email to confirm
-4. Supabase: project "bidro" (ref vuybyidsthlhlkzrvamz) created 2026-12-19 in Canada (Central), Free plan; 0001_init.sql run, 11 tables with RLS on. SUPABASE_URL in .env; anon and service keys still to copy into .env by Mohammed
+4. Supabase: project "bidro" (ref vuybyidsthlhlkzrvamz) created 2026-12-19 in Canada (Central), Free plan; 0001_init.sql run, 11 tables with RLS on. SUPABASE_URL in .env; secret key (new-style, not legacy service_role) still to copy into SUPABASE_SERVICE_KEY by Mohammed. Anon key not used by the code
 5. Resend account, verify bidro.ca
 6. Cloudflare Pages from the GitHub repo, env vars, custom domain
 7. Optional Claude API key, capped at $10/month
