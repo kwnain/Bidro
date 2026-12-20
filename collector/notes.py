@@ -16,7 +16,10 @@ EST_COST_PER_NOTE_USD = 0.002
 
 def plain_note(t, lang="en"):
     closes = t.get("closes_at")
-    when = datetime.fromisoformat(closes).strftime("%b %-d") if closes else None
+    when = None
+    if closes:
+        d = datetime.fromisoformat(closes)
+        when = f"{d.strftime('%b')} {d.day}"  # "%-d" is not supported on Windows
     if lang == "fr":
         check = "Lisez l'avis officiel pour les exigences obligatoires et les addendas."
         if t.get("addenda_count"):

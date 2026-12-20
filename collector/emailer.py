@@ -122,7 +122,7 @@ def fmt_date(iso, lang):
     d = datetime.fromisoformat(iso)
     if lang == "fr":
         return f"{d.day} {FR_MONTHS[d.month - 1]}"
-    return d.strftime("%b %-d")
+    return f"{d.strftime('%b')} {d.day}"  # "%-d" is not supported on Windows
 
 
 def fmt_datetime(iso, lang):
