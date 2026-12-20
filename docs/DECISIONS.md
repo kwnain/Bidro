@@ -30,4 +30,5 @@ decision changes, add a new one that says what replaced it and why.
 | 2026-12-19 | Dates in emails and notes built as month + day number instead of strftime "%-d" | "%-d" crashes on Windows, and the collector runs on the Windows home PC |
 | 2026-12-19 | Collector waits at least 5 seconds between requests to the same site | CLAUDE.md rule; the awards step was making 5 requests back to back |
 | 2026-12-19 | Bidro is now a Claude Code project at C:\bidro (repo kwnain/Bidro); the Duet thread is retired and launch steps continue from here | Mohammed waited for this before buying the domain; one place with lasting context |
+| 2026-12-19 | Supabase project "bidro" in Canada (Central), separate from the older "kwnain's Project"; "Enable RLS on new tables automatically" ticked | Data stays in Canada; RLS on by default is a safety net on top of the migration's own policies |
 | 2026-12-19 | Past results show no bidder count and link to canadabuys.canada.ca instead of the notice | The federal award files have neither column; never guess a number |
