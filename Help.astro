@@ -1,0 +1,33 @@
+---
+import Base from "../layouts/Base.astro";
+import { T } from "../i18n.js";
+const { lang } = Astro.props;
+const h = T[lang].help;
+const booking = import.meta.env.PUBLIC_BOOKING_URL || "mailto:hello@bidro.ca";
+---
+<Base lang={lang} page="help" title={h.title}>
+  <section>
+    <div class="wrap">
+      <h1>{h.h1}</h1>
+      <p class="lede">{h.intro}</p>
+    </div>
+  </section>
+  <section>
+    <div class="wrap split">
+      <div><hr class="rule" /><h3>{h.weTitle}</h3><ul class="checks">{h.we.map((x) => <li>{x}</li>)}</ul></div>
+      <div><hr class="rule" /><h3>{h.youTitle}</h3><ul class="checks">{h.you.map((x) => <li>{x}</li>)}</ul></div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap split">
+      <div><h2>{h.priceTitle}</h2><p class="lede">{h.price}</p></div>
+      <div><h3 style="margin-top:8px">{h.dontTitle}</h3><p>{h.dont}</p>
+        <p style="margin-top:28px"><a class="btn" href={booking}>{h.btn}</a></p></div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap" style="max-width:820px">
+      <p class="lede" style="margin:0">{h.about}</p>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,53 @@
+---
+import "@fontsource/barlow-condensed/700.css";
+import "@fontsource/barlow-condensed/800.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/ibm-plex-sans/700.css";
+import "../styles/global.css";
+import { T, ROUTES } from "../i18n.js";
+
+const { lang = "en", page = "home", title, desc } = Astro.props;
+const t = T[lang];
+const r = (key, l = lang) => ROUTES[key][l];
+---
+<!DOCTYPE html>
+<html lang={lang === "fr" ? "fr-CA" : "en-CA"}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    {desc && <meta name="description" content={desc} />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" hreflang="en-CA" href={"https://bidro.ca" + r(page, "en")} />
+    <link rel="alternate" hreflang="fr-CA" href={"https://bidro.ca" + r(page, "fr")} />
+  </head>
+  <body>
+    <a class="skip" href="#main">{lang === "fr" ? "Aller au contenu" : "Skip to content"}</a>
+    <header class="topbar">
+      <div class="wrap">
+        <a class="mark" href={r("home")}>Bidro<span>.</span></a>
+        <nav class="nav" aria-label={lang === "fr" ? "Principal" : "Main"}>
+          <a href={r("how")} aria-current={page === "how" ? "page" : undefined}>{t.nav.how}</a>
+          <a href={r("help")} aria-current={page === "help" ? "page" : undefined}>{t.nav.help}</a>
+          <a href={r("faq")} aria-current={page === "faq" ? "page" : undefined}>{t.nav.faq}</a>
+          <a class="lang" href={r(page, t.other)} hreflang={t.other} lang={t.other}>{t.otherLabel}</a>
+          <a class="btn red sm" href={r("signup")}>{t.nav.signup}</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main"><slot /></main>
+    <footer class="foot">
+      <div class="wrap">
+        <div>
+          <p>{t.footer}</p>
+          <p>{t.credit}</p>
+        </div>
+        <div>
+          <p><a href={r("privacy")}>{t.privacyLink}</a> · hello@bidro.ca</p>
+          <p>© {new Date().getFullYear()} Bidro</p>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

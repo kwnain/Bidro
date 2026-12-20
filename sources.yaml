@@ -1,0 +1,75 @@
+# Every tender source Bidro knows about. Only sources with status "on" are collected.
+# Never turn on a "blocked" source until written permission arrives.
+
+- id: canadabuys_tenders
+  name: CanadaBuys tender notices
+  url: https://canadabuys.canada.ca/opendata/pub/newTenderNotice-nouvelAvisAppelOffres.csv
+  full_url: https://canadabuys.canada.ca/opendata/pub/openTenderNotice-ouvertAvisAppelOffres.csv
+  method: open_data
+  status: "on"
+  credit_line: "Contains information licensed under the Open Government Licence - Canada."
+  terms_note: Open Government Licence - Canada allows commercial use with this credit line.
+
+- id: canadabuys_awards
+  name: CanadaBuys award notices
+  url: https://open.canada.ca/data/en/dataset/a1acb126-9ce8-40a9-b889-5da2b1dd20cb
+  files:
+    - https://canadabuys.canada.ca/opendata/pub/2026-2027-awardNotice-avisAttribution.csv
+    - https://canadabuys.canada.ca/opendata/pub/2025-2026-awardNotice-avisAttribution.csv
+    - https://canadabuys.canada.ca/opendata/pub/2024-2025-awardNotice-avisAttribution.csv
+    - https://canadabuys.canada.ca/opendata/pub/2023-2024-awardNotice-avisAttribution.csv
+    - https://canadabuys.canada.ca/opendata/pub/2022-2023-awardNotice-avisAttribution.csv
+  method: open_data
+  status: "on"
+  credit_line: "Contains information licensed under the Open Government Licence - Canada."
+  terms_note: Open Government Licence - Canada. Read for past results (winner, price, bidders) only.
+
+- id: seao
+  name: SEAO (Quebec)
+  url: ""   # to confirm
+  method: open_data
+  status: "off"
+  credit_line: "Source : SEAO, données ouvertes, licence CC BY 4.0."
+  terms_note: CC BY 4.0, credit required. Phase 8.
+
+- id: merx
+  name: MERX
+  url: ""   # to confirm
+  method: alert_inbox
+  status: "off"
+  terms_note: Read terms at sign-up before turning on.
+
+- id: biddingo
+  name: Biddingo
+  url: ""   # to confirm
+  method: alert_inbox
+  status: "off"
+  terms_note: Read terms at sign-up before turning on.
+
+- id: ontario_tenders
+  name: Ontario Tenders Portal
+  url: ""   # to confirm
+  method: blocked
+  status: blocked
+  terms_note: Commercial reuse needs written permission.
+
+- id: bidsandtenders
+  name: bids&tenders
+  url: ""   # to confirm
+  method: blocked
+  status: blocked
+  terms_note: Terms forbid commercial reuse without prior approval.
+
+- id: bcbid
+  name: BC Bid
+  url: ""   # to confirm
+  method: blocked
+  status: blocked
+  terms_note: Personal licence only. Ask the province.
+
+- id: nwt
+  name: Northwest Territories
+  url: ""   # to confirm
+  method: blocked
+  status: blocked
+  terms_note: No commercial reproduction without consent.

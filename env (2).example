@@ -1,0 +1,5 @@
+# Public values baked into the pages at build time
+PUBLIC_BOOKING_URL=
+PUBLIC_MAILING_ADDRESS=
+# Set these in Cloudflare Pages > Settings > Environment variables, not here:
+# SUPABASE_URL, SUPABASE_SERVICE_KEY

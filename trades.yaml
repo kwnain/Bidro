@@ -1,0 +1,126 @@
+# The 20 trades a business can pick.
+# code_prefixes: UNSPSC code starts that belong to the trade. These are a first pass
+#   and must be checked against real tenders during the phase 2 labelling test.
+# keywords: words that point to the trade (English and French), matched as whole words
+#   in the title, the description and the code descriptions.
+# skip: words that mean it isn't this trade even when a keyword shows up.
+
+- id: roofing
+  name: {en: Roofing, fr: Toiture}
+  code_prefixes: ["301515"]
+  keywords: [roof, roofing, reroof, re-roof, shingle, shingles, membrane roof, roof membrane, eavestrough, flashing, toiture, toit, couverture, bardeaux]
+  skip: [rooftop unit, rooftop units, roof top unit, rtu, roof access, roof hatch, rooftop hvac, unité de toit]
+
+- id: general_contracting
+  name: {en: General contracting and renovation, fr: Entreprise générale et rénovation}
+  code_prefixes: ["7210", "7211", "7212"]
+  keywords: [renovation, renovations, fit-up, fit up, retrofit, construction, general contractor, building repairs, interior refit, rénovation, réaménagement, entrepreneur général, construction]
+  skip: [construction management software, design services]
+
+- id: electrical
+  name: {en: Electrical, fr: Électricité}
+  code_prefixes: ["391", "72151500"]
+  keywords: [electrical, electrician, wiring, lighting, panel upgrade, switchgear, transformer, generator, led retrofit, électricité, électrique, éclairage, câblage]
+  skip: [electrical engineering study, electric vehicle purchase]
+
+- id: plumbing_hvac
+  name: {en: Plumbing and HVAC, fr: Plomberie et CVC}
+  code_prefixes: ["4010", "4014", "4015", "4017"]
+  keywords: [plumbing, hvac, heating, ventilation, air conditioning, boiler, chiller, rooftop unit, rtu, furnace, backflow, plomberie, chauffage, ventilation, climatisation, chaudière]
+  skip: []
+
+- id: painting
+  name: {en: Painting, fr: Peinture}
+  code_prefixes: ["311215"]
+  keywords: [painting, repainting, paint, coatings, peinture, revêtement]
+  skip: [paint supplies only, line painting software]
+
+- id: flooring
+  name: {en: Flooring, fr: Revêtements de sol}
+  code_prefixes: ["301617"]
+  keywords: [flooring, floor tile, carpet, vinyl flooring, epoxy floor, terrazzo, revêtement de sol, plancher, tapis, carrelage]
+  skip: [floor plan]
+
+- id: doors_windows
+  name: {en: Doors, windows and glazing, fr: Portes, fenêtres et vitrage}
+  code_prefixes: ["301715", "301716", "301717"]
+  keywords: [doors, windows, window replacement, glazing, curtain wall, storefront, overhead door, hardware, portes, fenêtres, vitrage, mur-rideau]
+  skip: [windows license, microsoft windows, windows server]
+
+- id: landscaping
+  name: {en: Landscaping and grounds, fr: Aménagement paysager et terrains}
+  code_prefixes: ["7011"]
+  keywords: [landscaping, landscape, grounds maintenance, grass cutting, lawn, tree removal, tree pruning, arborist, planting, aménagement paysager, tonte, élagage, entretien des terrains]
+  skip: [landscape architecture study]
+
+- id: snow_removal
+  name: {en: Snow removal, fr: Déneigement}
+  code_prefixes: []
+  keywords: [snow removal, snow clearing, snow plowing, snowplow, de-icing, salting, winter maintenance, déneigement, déglaçage, entretien hivernal]
+  skip: []
+
+- id: paving_concrete
+  name: {en: Paving and concrete, fr: Pavage et béton}
+  code_prefixes: ["3011"]
+  keywords: [paving, asphalt, concrete, curb, sidewalk, parking lot, line painting, pavage, asphalte, béton, trottoir, stationnement]
+  skip: []
+
+- id: fencing
+  name: {en: Fencing, fr: Clôtures}
+  code_prefixes: []
+  keywords: [fence, fencing, chain link, gates, guardrail, clôture, clôtures, portail]
+  skip: [fencing equipment sport]
+
+- id: demolition_abatement
+  name: {en: Demolition and abatement, fr: Démolition et décontamination}
+  code_prefixes: []
+  keywords: [demolition, abatement, asbestos, hazardous materials, mould remediation, mold remediation, démolition, désamiantage, amiante, décontamination]
+  skip: []
+
+- id: janitorial
+  name: {en: Janitorial and cleaning, fr: Entretien ménager et nettoyage}
+  code_prefixes: ["7611"]
+  keywords: [janitorial, cleaning, custodial, window cleaning, carpet cleaning, entretien ménager, nettoyage, conciergerie]
+  skip: [cleaning supplies, duct cleaning equipment]
+
+- id: security_systems
+  name: {en: Security systems and access control, fr: Systèmes de sécurité et contrôle d'accès}
+  code_prefixes: ["4617"]
+  keywords: [access control, cctv, video surveillance, security cameras, intrusion alarm, card readers, contrôle d'accès, vidéosurveillance, caméras, alarme]
+  skip: [security guard, guard services, cyber security, cybersecurity]
+
+- id: av_it
+  name: {en: Audio-visual, IT and networking, fr: Audiovisuel, TI et réseaux}
+  code_prefixes: ["4511", "4321", "4322", "8111"]
+  keywords: [audio visual, audio-visual, audiovisual, av equipment, projector, projectors, displays, sound system, video conferencing, networking, network cabling, structured cabling, wifi, audiovisuel, projecteur, vidéoconférence, câblage structuré, réseau]
+  skip: [radio broadcasting licence]
+
+- id: furniture
+  name: {en: Furniture and fixtures, fr: Mobilier et accessoires}
+  code_prefixes: ["56"]
+  keywords: [furniture, office furniture, chairs, desks, shelving, millwork, mobilier, meubles, chaises, bureaux]
+  skip: []
+
+- id: signage
+  name: {en: Signage, fr: Signalisation}
+  code_prefixes: ["551217"]
+  keywords: [signage, signs, wayfinding, sign installation, signalisation, enseignes, affichage]
+  skip: [sign language, sign-in, signing authority]
+
+- id: moving_storage
+  name: {en: Moving and storage, fr: Déménagement et entreposage}
+  code_prefixes: []
+  keywords: [moving services, relocation services, office move, movers, storage services, déménagement, entreposage]
+  skip: [moving image, earth moving]
+
+- id: printing
+  name: {en: Printing, fr: Impression}
+  code_prefixes: ["8212"]
+  keywords: [printing, print services, printed materials, brochures, impression, imprimerie]
+  skip: [3d printing equipment, printer toner]
+
+- id: engineering_consulting
+  name: {en: Engineering and consulting, fr: Génie et services-conseils}
+  code_prefixes: ["8110", "8010"]
+  keywords: [engineering services, consulting engineer, building condition assessment, feasibility study, design services, ingénierie, génie, services-conseils, étude de faisabilité]
+  skip: []

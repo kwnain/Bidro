@@ -1,0 +1,17 @@
+---
+import Base from "../layouts/Base.astro";
+import { T, ROUTES } from "../i18n.js";
+const { lang } = Astro.props;
+const t = T[lang]; const h = t.how;
+---
+<Base lang={lang} page="how" title={h.title}>
+  <section>
+    <div class="wrap">
+      <h1>{h.h1}</h1>
+      <ol class="longsteps">
+        {h.steps.map(([b, p]) => <li><div><b>{b}</b> {p}</div></li>)}
+      </ol>
+      <p style="margin-top:40px"><a class="btn red" href={ROUTES.signup[lang]}>{t.home.cta}</a></p>
+    </div>
+  </section>
+</Base>

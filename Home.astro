@@ -1,0 +1,70 @@
+---
+import Base from "../layouts/Base.astro";
+import { T, ROUTES } from "../i18n.js";
+const { lang } = Astro.props;
+const t = T[lang]; const h = t.home; const s = h.sample;
+---
+<Base lang={lang} page="home" title={h.title} desc={h.desc}>
+  <section class="hero">
+    <div class="wrap grid">
+      <div>
+        <p class="eyebrow">{h.eyebrow}</p>
+        <h1>{h.h1}</h1>
+        <p class="lede">{h.sub}</p>
+        <div class="cta">
+          <a class="btn red" href={ROUTES.signup[lang]}>{h.cta}</a>
+          <span class="muted small">{h.under}</span>
+        </div>
+      </div>
+      <aside class="notice" aria-label={s.label}>
+        <div class="tab"><span>{s.label}</span><b>6:00</b></div>
+        <div class="body">
+          <div class="buyer">{s.buyer}</div>
+          <div class="title">{s.title}</div>
+          <div class="meta">{s.closes}</div>
+          <p>{s.check}</p>
+          <p>{s.past}</p>
+          <div class="btns">
+            <span class="btn sm">{s.b1}</span>
+            <span class="btn red sm">{s.b2}</span>
+            <span class="btn sm">{s.b3}</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <h2>{h.stepsTitle}</h2>
+      <ol class="steps">
+        {h.steps.map(([b, p], i) => <li><span class="n">0{i + 1}</span><b>{b}</b><p>{p}</p></li>)}
+      </ol>
+    </div>
+  </section>
+  <section class="tint">
+    <div class="wrap split">
+      <div>
+        <hr class="rule" />
+        <h2>{h.pastTitle}</h2>
+      </div>
+      <div>
+        <p class="lede" style="margin-top:0">{h.pastText}</p>
+        <p class="muted">{h.pastSoon}</p>
+      </div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap split">
+      <h2>{h.helpTitle}</h2>
+      <div>
+        <p class="lede" style="margin-top:0">{h.helpText}</p>
+        <p style="margin-top:28px"><a class="btn" href={ROUTES.help[lang]}>{h.helpBtn}</a></p>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <p class="muted" style="margin:0">{h.coverage}</p>
+    </div>
+  </section>
+</Base>

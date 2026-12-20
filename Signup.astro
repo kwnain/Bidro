@@ -1,0 +1,56 @@
+---
+import Base from "../layouts/Base.astro";
+import { T, TRADES, PROVINCES, ROUTES } from "../i18n.js";
+const { lang } = Astro.props;
+const s = T[lang].signup;
+const i = lang === "fr" ? 2 : 1;
+const address = import.meta.env.PUBLIC_MAILING_ADDRESS;
+const contact = address ? s.contact.replace(/\[[^\]]+\]/, address) : s.contact;
+---
+<Base lang={lang} page="signup" title={s.title}>
+  <section>
+    <div class="wrap">
+      <h1>{s.h1}</h1>
+      <form class="signup" method="post" action="/api/signup" id="signup" novalidate>
+        <input type="hidden" name="form_version" value="2026-12-a" />
+        <input type="hidden" name="page_lang" value={lang} />
+        <input type="hidden" name="next" value={ROUTES.thanks[lang]} />
+        <input type="hidden" name="consent_wording" value={s.consent} />
+        <div style="position:absolute;left:-5000px" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" /></div>
+        <div class="field"><label for="biz">{s.biz}</label><input id="biz" name="business_name" type="text" required maxlength="120" autocomplete="organization" /></div>
+        <div class="field"><label for="name">{s.name}</label><input id="name" name="contact_name" type="text" required maxlength="80" autocomplete="name" /></div>
+        <div class="field"><label for="email">{s.email}</label><input id="email" name="email" type="email" required maxlength="160" autocomplete="email" /></div>
+        <fieldset><legend>{s.trades}</legend>
+          <div class="choices">{TRADES.map((tr) => <label><input type="checkbox" name="trades" value={tr[0]} />{tr[i]}</label>)}</div>
+        </fieldset>
+        <fieldset><legend>{s.provinces}</legend>
+          <div class="choices">{PROVINCES.map((p) => <label><input type="checkbox" name="provinces" value={p[0]} />{p[i]}</label>)}</div>
+        </fieldset>
+        <div class="field"><label for="max">{s.max}</label>
+          <select id="max" name="max_dollars"><option value="">{s.maxNone}</option>{s.sizes.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>
+        <fieldset><legend>{s.language}</legend>
+          <div style="display:flex;gap:24px">
+            <label style="display:flex;gap:8px"><input type="radio" name="language" value="en" checked={lang === "en"} />English</label>
+            <label style="display:flex;gap:8px"><input type="radio" name="language" value="fr" checked={lang === "fr"} />Français</label>
+          </div>
+        </fieldset>
+        <label class="consent"><input type="checkbox" name="consent" value="yes" required /><span>{s.consent}</span></label>
+        <p class="muted small">{contact}</p>
+        <p class="error" id="err" role="alert"></p>
+        <button class="btn red" type="submit">{s.btn}</button>
+      </form>
+    </div>
+  </section>
+  <script define:vars={{ msg: s.errPick }}>
+    document.getElementById("signup").addEventListener("submit", (e) => {
+      const f = e.target;
+      const pickedTrade = f.querySelector('input[name="trades"]:checked');
+      const pickedProv = f.querySelector('input[name="provinces"]:checked');
+      if (!f.checkValidity() || !pickedTrade || !pickedProv) {
+        e.preventDefault();
+        document.getElementById("err").textContent = !pickedTrade || !pickedProv ? msg : "";
+        f.reportValidity();
+      }
+    });
+  </script>
+</Base>

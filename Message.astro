@@ -1,0 +1,25 @@
+---
+import Base from "../layouts/Base.astro";
+import { T, ROUTES } from "../i18n.js";
+const { lang, page, kind } = Astro.props;
+const m = T[lang][kind];
+---
+<Base lang={lang} page={page} title={m.title}>
+  <section>
+    <div class="wrap" style="max-width:820px;min-height:40vh">
+      <h1>{m.h1}</h1>
+      {m.text && <p class="lede">{m.text}</p>}
+      {kind === "noted" && (
+        <>
+          <p class="lede" data-show="help" hidden>{m.help}</p>
+          <p class="lede" data-show="not-for-me" hidden>{m.notme}</p>
+          <script>
+            const a = new URLSearchParams(location.search).get("a");
+            document.querySelectorAll("[data-show]").forEach((el) => { if (el.dataset.show === a) el.hidden = false; });
+          </script>
+        </>
+      )}
+      <p style="margin-top:32px"><a class="btn" href={ROUTES.home[lang]}>Bidro</a></p>
+    </div>
+  </section>
+</Base>

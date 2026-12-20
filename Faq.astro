@@ -1,0 +1,16 @@
+---
+import Base from "../layouts/Base.astro";
+import { T } from "../i18n.js";
+const { lang } = Astro.props;
+const f = T[lang].faq;
+---
+<Base lang={lang} page="faq" title={f.title}>
+  <section>
+    <div class="wrap" style="max-width:860px">
+      <h1>{f.h1}</h1>
+      <div style="margin-top:32px;border-top:4px solid var(--ink)">
+        {f.items.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+      </div>
+    </div>
+  </section>
+</Base>

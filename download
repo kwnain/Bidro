@@ -1,0 +1,11 @@
+.env
+data/
+.venv/
+node_modules/
+*.db
+*.sqlite
+__pycache__/
+.pytest_cache/
+web/dist/
+web/.astro/
+web/.wrangler/

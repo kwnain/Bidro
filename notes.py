@@ -1,0 +1,80 @@
+"""Short "Check first" and "Our note" lines for each matched tender.
+
+Uses the Claude API only when ANTHROPIC_API_KEY and NOTES_MODEL are set and this
+month's spend is under NOTES_MONTHLY_CAP_USD. Otherwise it writes plain lines from
+the tender's own fields, so the morning email never waits on the API.
+"""
+import json
+import os
+import urllib.request
+from datetime import date, datetime
+
+API_URL = "https://api.anthropic.com/v1/messages"
+# Rough cost guard: assume a small model, about 600 tokens in and 120 out per note.
+EST_COST_PER_NOTE_USD = 0.002
+
+
+def plain_note(t, lang="en"):
+    closes = t.get("closes_at")
+    when = datetime.fromisoformat(closes).strftime("%b %-d") if closes else None
+    if lang == "fr":
+        check = "Lisez l'avis officiel pour les exigences obligatoires et les addendas."
+        if t.get("addenda_count"):
+            check = f"{t['addenda_count']} addenda publié(s) : lisez-les avant de chiffrer."
+        note = "Vérifiez la portée et l'échéance" + (f" ({when})" if when else "") + " avant de décider."
+        return check, note
+    check = "Read the official posting for mandatory items and any addenda."
+    if t.get("addenda_count"):
+        check = f"{t['addenda_count']} addendum(s) posted, so read them before pricing."
+    note = "Check the scope and the deadline" + (f" ({when})" if when else "") + " before you decide."
+    return check, note
+
+
+def _month():
+    return date.today().strftime("%Y-%m")
+
+
+def _spent(con):
+    row = con.execute("select usd from notes_spend where month=?", (_month(),)).fetchone()
+    return row["usd"] if row else 0.0
+
+
+def _add_spend(con, usd):
+    con.execute(
+        "insert into notes_spend (month, usd) values (?, ?) on conflict(month) do update set usd = usd + excluded.usd",
+        (_month(), usd),
+    )
+    con.commit()
+
+
+def ai_note(t, lang, key, model):
+    prompt = (
+        "You write two short lines for a small contractor about a public tender. "
+        "Line 1 starts with 'Check first:' and names the one thing to check before bidding. "
+        "Line 2 starts with 'Our note:' and says in plain words whether it looks worth a look. "
+        "No prices, no promises, no more than 20 words a line. "
+        + ("Write in Canadian French, with 'À vérifier :' and 'Notre avis :'. " if lang == "fr" else "")
+        + "\n\nTender:\n" + json.dumps({k: t.get(k) for k in ("title", "buyer", "description", "closes_at", "addenda_count", "unspsc_text")}, ensure_ascii=False)
+    )
+    body = json.dumps({"model": model, "max_tokens": 200, "messages": [{"role": "user", "content": prompt}]}).encode()
+    req = urllib.request.Request(API_URL, data=body, headers={
+        "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        text = json.loads(resp.read())["content"][0]["text"]
+    lines = [l.split(":", 1)[1].strip() for l in text.splitlines() if ":" in l]
+    if len(lines) < 2:
+        raise ValueError("unexpected note format")
+    return lines[0], lines[1]
+
+
+def note_for(con, t, lang="en"):
+    key, model = os.environ.get("ANTHROPIC_API_KEY"), os.environ.get("NOTES_MODEL")
+    cap = float(os.environ.get("NOTES_MONTHLY_CAP_USD") or 0)
+    if key and model and cap and _spent(con) + EST_COST_PER_NOTE_USD <= cap:
+        try:
+            result = ai_note(t, lang, key, model)
+            _add_spend(con, EST_COST_PER_NOTE_USD)
+            return result
+        except Exception:
+            pass
+    return plain_note(t, lang)

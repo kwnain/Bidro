@@ -1,0 +1,28 @@
+# Bidro decision log
+
+Every decision about Bidro, newest at the bottom, with the reason. Add a line whenever
+something is decided, in a chat or in a Claude Code session. Never delete a line: if a
+decision changes, add a new one that says what replaced it and why.
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-12-12 | Cover all of Canada, English and French | Public tenders are national; French is needed for Quebec and federal notices |
+| 2026-12-13 | Name: Bidro (bidro.ca) | Tendro, TenderNorth and others were taken. Mohammed likes short made-up names. bidro.com is taken, bidro.ca was free |
+| 2026-12-13 | Tender alerts are free; money comes from bid help | Research found 7+ Canadian alert services (TenderBridge near-identical at $49.99) with little sign of paying customers; bid-writing help is where repeat clients show up |
+| 2026-12-13 | Keep pricing simple: no tiers or packages | Too many options push buyers away |
+| 2026-12-13 | Bid help is quoted per project, about $100/hr, one fixed price before work starts, quote within one business day | Bids vary too much for a flat fee |
+| 2026-12-13 | Bidro does not price jobs for customers; the customer sets their own price and submits | Not realistic across all trades and job sizes |
+| 2026-12-13 | Edge: Mohammed personally runs the whole bid; past results (what similar jobs went for) are a free perk in every alert | Trade-neutral value nobody else gives; past prices help firms decide what to bid on |
+| 2026-12-13 | Alerts every weekday, only when something new matches | Tenders often close within two to three weeks; empty emails get ignored |
+| 2026-12-13 | Free 15-minute bid-or-skip call, booking link with lunch and evening slots, scaled to demand | Fits around the day job; turns alerts into bid help |
+| 2026-12-13 | Look: "public works" (white, near-black, one red, real photos of public buildings) | Serious, Canadian, unlike competitors |
+| 2026-12-13 | Stack: Astro site on Cloudflare Pages, Supabase, Resend, Stripe invoices by hand, Python collector on the home PC | Free or near-free at this size; the home PC is always on |
+| 2026-12-13 | Data sources: federal CanadaBuys open data first (tenders and awards), Quebec SEAO next | Only these are clearly free to reuse commercially; 8 other sites need written permission (template on hold) |
+| 2026-12-13 | Small-project PM / consulting idea parked | Wait until bid help has paying customers |
+| 2026-12-13 | Build first, reach out to contractors after the site is live | Mohammed's call |
+| 2026-12-13 | Cycom agreement check dropped | Mohammed confirmed side work is fine with his employer. Do not raise it again |
+| 2026-12-18 | Alert email redesigned with a price-range bar per tender | Mohammed said the first version looked bad; wanted the scale from the first mock-up |
+| 2026-12-18 | Past results built from federal award notices: same trade, similar title, province first; prices left blank unless one supplier, one amount, in CAD | Never show a guessed number |
+| 2026-12-19 | No public page of won bids; past results stay inside alert emails | Only worth showing wins Bidro helped with |
+| 2026-12-19 | Buy bidro.ca at Cloudflare, not Porkbun | Cloudflare now sells .ca at cost; one account and no nameserver change. (Porkbun was picked Dec 13 for the lowest renewal before this was known) |
+| 2026-12-19 | Everything lives in a private GitHub repo "bidro" worked on with Claude Code | One project folder with lasting context, usable from any computer |
