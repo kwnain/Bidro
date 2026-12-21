@@ -48,3 +48,8 @@ hour that day. A second alert run the same day sends nothing new.
 
 Sending stays off until SENDING_ENABLED=true, and before phase 5 it only ever reaches
 TEST_EMAIL, whatever else is set.
+
+## Numbers
+
+    .venv\Scripts\python.exe -m collector numbers       sign-ups by week and source, referrals, emails, answers
+    .venv\Scripts\python.exe -m collector stats-push    refresh the open-job counts on the landing page (the Monday/Thursday run does this too)

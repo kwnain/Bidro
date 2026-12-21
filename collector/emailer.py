@@ -6,6 +6,7 @@ Safety rule from CLAUDE.md: until phase 5, email goes only to TEST_EMAIL.
 import html
 import json
 import os
+import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -335,7 +336,9 @@ def build_alert(business, prefs, matches, lang="en", site_url="http://localhost:
                            f'{s["notme"]}: {site_url}/a/{token}/not-for-me', ""]
 
     unsub = f'{site_url}/u/{business["unsubscribe_token"]}'
-    change = f'{site_url}/{"fr/" if lang == "fr" else ""}preferences?t={business["unsubscribe_token"]}'
+    # No settings page yet: the link opens an email to us (it reaches Mohammed's inbox).
+    subj = ("Modifier mes appels d'offres" if lang == "fr" else "Change my matches") + " (" + str(business.get("business_name", ""))[:60] + ")"
+    change = "mailto:hello@bidro.ca?subject=" + urllib.parse.quote(subj)
     book_link = (f'<a href="{html.escape(booking_url)}" style="color:{RED};font-weight:700">{s["book_cta"]}</a>'
                  if booking_url else f'<b style="color:{RED}">{s["book_cta"]}</b>')
     call = (f'<tr><td style="padding:10px 28px 24px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" '

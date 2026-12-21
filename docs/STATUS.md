@@ -61,6 +61,13 @@ Also before strangers (not friends): real privacy/terms text and a Quebec French
 - Mohammed's idea: target small firms on Google in the same fields that don't bid yet. They need the alerts most and are the likeliest bid-help customers. Past winners still fit the free alerts.
 - Biggest lever on volume: more sources. SEAO (Quebec, open data, CC BY) is allowed and off; turning it on is phase 8.
 
+## Ads, referrals and tracking (built 2026-12-20)
+- Live: migration 0003 (run), sign-up source tracking, referral link in every email, /government-jobs landing page with live counts, privacy and terms (EN/FR), Cloudflare Web Analytics (bidro.ca, automatic setup).
+- Numbers: `python -m collector numbers` (sign-ups by week and source, referrals, emails, button answers). Visits: Cloudflare, Web analytics.
+- Ad links should look like: https://bidro.ca/government-jobs?trade=general_contracting&utm_source=google&utm_medium=cpc&utm_campaign=ottawa-gc
+- First real welcome email sent 2026-12-20 by GitHub run #3 (run #2 sat queued; cancelled).
+- Next: Mohammed checks the welcome email (inbox or spam). Lawyer look at privacy/terms before big ad spend. French proofread. Settings page for "Change what I get" (now opens an email). Then a small Google Search ad test (Mohammed sets the budget and card).
+
 ## Not built yet
 - Direct links for CanadaBuys' own notices: 520 of 952 open tenders have no link in the government file, so the email links to the CanadaBuys home page
 - Bid help page booking link and quote tracker (phase 7)
