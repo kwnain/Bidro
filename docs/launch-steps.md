@@ -102,16 +102,16 @@ python -m collector awards
 
 1. In .env, change SENDING\_ENABLED to true. Keep BIDRO\_PHASE5=false, so email can only reach TEST\_EMAIL.
 2. Make sure you signed up on bidro.ca with your TEST\_EMAIL address in step 7, choosing roofing or any trade you like.
-3. Run python -m collector nightly.
+3. Run python -m collector nightly --date next (the evening before a Monday or Thursday; Resend delivers it at 6 a.m. Eastern). To get it right away instead, use today's date, for example --date 2026-12-21.
 4. Check your inbox and spam folder, on your computer and your phone. Press each button once to check it works.
 
-### 14. Run it every weekday (5 minutes)
+### 14. Run it twice a week (2 minutes each time)
 
-Set up Windows Task Scheduler as in docs/nightly-run.md: 5:30 a.m., Monday to Friday, so emails land around 6. Your PC is always on, so it will run unattended.
+Updated 2026-12-20: alerts go out Monday and Thursday, and you start each run by hand the evening before (Sunday and Wednesday), from the laptop, as in docs/nightly-run.md. No Task Scheduler. Before real customers, the run moves to GitHub Actions so no computer has to be on.
 
 ### 15. Two weeks on your own inbox
 
-Read your own alerts each morning for two weeks. Mark anything wrong. Then run the labelling test in the README (label-me and score-labels) to check the matching.
+Read your own Monday and Thursday alerts for two weeks. Mark anything wrong. Then run the labelling test in the README (label-me and score-labels) to check the matching.
 
 ### 16. Going live (your call)
 
@@ -121,7 +121,7 @@ When you’re happy, set BIDRO\_PHASE5=true in .env and put the first approved c
 
 | Item | Cost |
 | --- | --- |
-| bidro.ca at Porkbun | about US$9 a year |
+| bidro.ca at Cloudflare | renews yearly at cost |
 | Cloudflare, Supabase, Resend, GitHub | free at this size |
 | Claude API advice line | up to US$10 a month, capped |
 | Mailing address | depends on the box you choose |

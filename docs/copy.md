@@ -21,7 +21,7 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 
 **Headline:** Public tenders that fit your business, in your inbox by 6 a.m.
 
-**Subhead:** Free. Every weekday with something new, we send the government and public sector tenders that match your trade and area, with what similar jobs sold for before.
+**Subhead:** Free. Every Monday and Thursday with something new, we send the government and public sector tenders that match your trade and area, with what similar jobs sold for before.
 
 **Button:** Get my free matches
 
@@ -36,7 +36,7 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 **How it works, three steps:**
 
 1. **Tell us what you do.** Your trades, where you work and the size of job you want. Two minutes.
-2. **Get matches at 6 a.m.** Only on weekdays when something new fits. Each one says what the buyer wants, what to check first, and what similar jobs went for.
+2. **Get matches by 6 a.m.** Mondays and Thursdays, only when something new fits. Each one says what the buyer wants, what to check first, and what similar jobs went for.
 3. **Bid, skip, or ask for help.** Open the official posting, tap Not for me, or book a free 15-minute call about the bid.
 
 **Bid help block title:** Want someone to run the bid with you?
@@ -53,7 +53,7 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 
 **Titre :** Les appels d'offres publics qui conviennent à votre entreprise, dans votre boîte courriel avant 6 h.
 
-**Sous-titre :** Gratuit. Chaque jour ouvrable où il y a du nouveau, nous vous envoyons les appels d'offres publics qui correspondent à votre métier et à votre région, avec le prix obtenu pour des contrats semblables.
+**Sous-titre :** Gratuit. Chaque lundi et jeudi où il y a du nouveau, nous vous envoyons les appels d'offres publics qui correspondent à votre métier et à votre région, avec le prix obtenu pour des contrats semblables.
 
 **Bouton :** Recevoir mes appels d'offres gratuits
 
@@ -68,7 +68,7 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 **Comment ça marche, en trois étapes :**
 
 1. **Dites-nous ce que vous faites.** Vos métiers, vos régions et la taille des contrats qui vous intéressent. Deux minutes.
-2. **Recevez vos appels d'offres à 6 h.** Seulement les jours ouvrables où quelque chose de nouveau vous correspond. Chacun indique ce que l'acheteur demande, ce qu'il faut vérifier d'abord et le prix de contrats semblables.
+2. **Recevez vos appels d'offres avant 6 h.** Le lundi et le jeudi, seulement quand quelque chose de nouveau vous correspond. Chacun indique ce que l'acheteur demande, ce qu'il faut vérifier d'abord et le prix de contrats semblables.
 3. **Soumissionnez, passez ou demandez de l'aide.** Ouvrez l'avis officiel, cliquez sur « Pas pour moi » ou réservez un appel gratuit de 15 minutes.
 
 **Titre aide aux soumissions :** Besoin de quelqu'un pour monter la soumission avec vous?
@@ -122,8 +122,8 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 **Title:** How Bidro works
 
 1. **Sign up free.** Tell us your trades, the areas you work in and the size of job you want.
-2. **We read the tender sites overnight.** Every weekday we check the public sites we cover and pick out what fits you.
-3. **Your matches arrive by 6 a.m.** Only when something new fits. Jobs closing soon or with a new addendum come first.
+2. **We read the tender sites the night before.** Every Sunday and Wednesday evening we check the public sites we cover and pick out what fits you.
+3. **Your matches arrive by 6 a.m.** Monday and Thursday, only when something new fits. Jobs closing soon or with a new addendum come first.
 4. **Each match tells you what matters.** What the buyer wants, any must-haves like a site meeting or bond, and what similar jobs sold for.
 5. **Open the official posting** to read the full documents and register with the buyer.
 6. **Tap Not for me** on anything that doesn't fit. We learn from it and send fewer like it.
@@ -137,8 +137,8 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 **Titre :** Comment fonctionne Bidro
 
 1. **Inscrivez-vous gratuitement.** Indiquez vos métiers, vos régions et la taille des contrats qui vous intéressent.
-2. **Nous lisons les sites d'appels d'offres pendant la nuit.** Chaque jour ouvrable, nous vérifions les sites publics que nous couvrons et retenons ce qui vous convient.
-3. **Vos appels d'offres arrivent avant 6 h.** Seulement quand il y a du nouveau pour vous. Ceux qui ferment bientôt ou qui ont un nouvel addenda passent en premier.
+2. **Nous lisons les sites d'appels d'offres la veille.** Chaque dimanche et mercredi soir, nous vérifions les sites publics que nous couvrons et retenons ce qui vous convient.
+3. **Vos appels d'offres arrivent avant 6 h.** Le lundi et le jeudi, seulement quand il y a du nouveau pour vous. Ceux qui ferment bientôt ou qui ont un nouvel addenda passent en premier.
 4. **Chaque appel d'offres indique l'essentiel.** Ce que l'acheteur demande, les exigences obligatoires comme une visite des lieux ou un cautionnement, et le prix de contrats semblables.
 5. **Ouvrez l'avis officiel** pour lire les documents complets et vous inscrire auprès de l'acheteur.
 6. **Cliquez sur « Pas pour moi »** quand ça ne convient pas. Nous en tenons compte et vous en envoyons moins de ce genre.
@@ -265,7 +265,7 @@ Neither version names Cycom or any client.
 
 **Button:** Start my matches
 
-**After signing up:** You're in. Your first matches arrive on the next weekday morning with something new. Check your inbox for a welcome email, and add alerts@bidro.ca to your contacts so we don't land in spam.
+**After signing up:** You're in. Your first matches arrive on the next Monday or Thursday morning with something new. Check your inbox for a welcome email, and add alerts@bidro.ca to your contacts so we don't land in spam.
 
 ### Français
 
@@ -279,7 +279,7 @@ Neither version names Cycom or any client.
 
 **Bouton :** Commencer
 
-**Après l'inscription :** C'est fait. Vos premiers appels d'offres arriveront le prochain matin de semaine où il y aura du nouveau. Surveillez votre boîte de réception pour le courriel de bienvenue, et ajoutez alerts@bidro.ca à vos contacts pour éviter les courriels indésirables.
+**Après l'inscription :** C'est fait. Vos premiers appels d'offres arriveront le prochain lundi ou jeudi matin où il y aura du nouveau. Surveillez votre boîte de réception pour le courriel de bienvenue, et ajoutez alerts@bidro.ca à vos contacts pour éviter les courriels indésirables.
 
 ## My account
 
@@ -331,13 +331,13 @@ Neither version names Cycom or any client.
 
 **Subject:** You're set up for tender matches
 
-**Body:** Hi \[first name\], thanks for signing up. Starting \[next weekday\], you'll get public tenders for \[trades\] in \[area\] by 6 a.m. on any weekday with something new. If a match is off, tap Not for me and we'll send fewer like it. If you ever want help with a bid, reply to this email or book a free 15-minute call. Mohammed, Bidro
+**Body:** Hi \[first name\], thanks for signing up. Starting \[next Monday or Thursday\], you'll get public tenders for \[trades\] in \[area\] by 6 a.m. every Monday and Thursday with something new. If a match is off, tap Not for me and we'll send fewer like it. If you ever want help with a bid, reply to this email or book a free 15-minute call. Mohammed, Bidro
 
 ### Bienvenue (FR)
 
 **Objet :** Vos appels d'offres sont prêts
 
-**Texte :** Bonjour \[prénom\], merci de votre inscription. À partir du \[prochain jour ouvrable\], vous recevrez les appels d'offres publics pour \[métiers\] dans \[région\] avant 6 h, chaque jour ouvrable où il y a du nouveau. Si un appel d'offres ne vous convient pas, cliquez sur « Pas pour moi » et nous vous en enverrons moins de ce genre. Pour de l'aide avec une soumission, répondez à ce courriel ou réservez un appel gratuit de 15 minutes. Mohammed, Bidro
+**Texte :** Bonjour \[prénom\], merci de votre inscription. À partir du \[prochain lundi ou jeudi\], vous recevrez les appels d'offres publics pour \[métiers\] dans \[région\] avant 6 h, chaque lundi et jeudi où il y a du nouveau. Si un appel d'offres ne vous convient pas, cliquez sur « Pas pour moi » et nous vous en enverrons moins de ce genre. Pour de l'aide avec une soumission, répondez à ce courriel ou réservez un appel gratuit de 15 minutes. Mohammed, Bidro
 
 ### Quote (EN)
 

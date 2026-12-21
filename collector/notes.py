@@ -10,8 +10,9 @@ import urllib.request
 from datetime import date, datetime
 
 API_URL = "https://api.anthropic.com/v1/messages"
-# Rough cost guard: assume a small model, about 600 tokens in and 120 out per note.
-EST_COST_PER_NOTE_USD = 0.002
+# Rough cost guard: about 600 tokens in and 120 out per note. On Claude Haiku 5.5
+# ($0.10 in / $0.50 out per million) that is about $0.00012; counted high on purpose.
+EST_COST_PER_NOTE_USD = 0.0005
 
 
 def plain_note(t, lang="en"):
@@ -59,11 +60,18 @@ def ai_note(t, lang, key, model):
         + ("Write in Canadian French, with 'À vérifier :' and 'Notre avis :'. " if lang == "fr" else "")
         + "\n\nTender:\n" + json.dumps({k: t.get(k) for k in ("title", "buyer", "description", "closes_at", "addenda_count", "unspsc_text")}, ensure_ascii=False)
     )
-    body = json.dumps({"model": model, "max_tokens": 200, "messages": [{"role": "user", "content": prompt}]}).encode()
+    # Thinking is on by default on Claude Haiku 5.5 and would use up max_tokens on a two-line job,
+    # so turn it off (allowed at the default "medium" effort).
+    body = json.dumps({"model": model, "max_tokens": 200, "thinking": {"type": "disabled"},
+                       "messages": [{"role": "user", "content": prompt}]}).encode()
     req = urllib.request.Request(API_URL, data=body, headers={
         "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as resp:
-        text = json.loads(resp.read())["content"][0]["text"]
+        data = json.loads(resp.read())
+    if data.get("stop_reason") == "refusal":
+        raise ValueError("model declined")
+    # Read the text block by type: the reply can hold other blocks first.
+    text = "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
     lines = [l.split(":", 1)[1].strip() for l in text.splitlines() if ":" in l]
     if len(lines) < 2:
         raise ValueError("unexpected note format")

@@ -35,10 +35,15 @@ Last updated: 2026-12-19
 4. Supabase: project "bidro" (ref vuybyidsthlhlkzrvamz) created 2026-12-19 in Canada (Central), Free plan; 0001_init.sql and 0002_service_role_grants.sql run, 11 tables with RLS on. SUPABASE_URL and SUPABASE_SERVICE_KEY (new sb_secret_ key) in .env; read test from the laptop returns 200. Anon key not used by the code
 5. Resend: account (kaunainmohammed0, free plan), bidro.ca added 2026-12-19, region North Virginia (no Canada option), click/open tracking off, receiving off. DKIM, send/rsend CNAMEs and DMARC (p=none) added to Cloudflare DNS and resolving; bidro.ca Verified in Resend. Sending-only API key "home-pc" in .env (RESEND_API_KEY). Not yet tested with a real send (step 13)
 6. Cloudflare Pages: project "bidro" from kwnain/Bidro (GitHub app limited to that repo), root web, npm run build, output dist. Live at bidro-cqj.pages.dev 2026-12-19, EN and FR pages load. Vars: NODE_VERSION=22, SUPABASE_URL, SUPABASE_SERVICE_KEY (encrypted secret). PUBLIC_MAILING_ADDRESS and PUBLIC_BOOKING_URL not set yet. Custom domains bidro.ca and www.bidro.ca added; both serve the site (200). Signup function live (empty POST redirects with error=1). Real signup tested 2026-12-20 from Mohammed's phone: business, preferences and consent rows (time, page, wording, IP) all saved in Supabase
-7. Optional Claude API key, capped at $10/month
+7. Claude API key: Mohammed said yes 2026-12-20. Code fixed for Claude Haiku 5.5 (thinking off, reply read by block type). Next: he creates a key in the Anthropic Console with a spend limit, pastes it into .env, then we run notes on ~20 real tenders and he reads them
 8. Mailing address for email footers (PO box suggested)
-9. TEST_EMAIL is kaunan786@gmail.com (set in the laptop .env; set the same on the home PC). Home PC: not started. Everything so far ran on the laptop. On the home PC: install Git + Python 3.12, clone to C:\bidro with core.autocrlf=false, venv + requirements, new .env (fill from password manager; .env is never in git), tests, first email to TEST_EMAIL, Task Scheduler 5:30 a.m. weekdays. Laptop has its own working .env and data/bidro.sqlite for testing
-10. Two weeks of alerts to own inbox, labelling test, then go live (BIDRO_PHASE5=true)
+9. TEST_EMAIL is kaunan786@gmail.com (laptop .env). Schedule changed 2026-12-20: alerts Monday and Thursday by 6 a.m., run by hand from the laptop the evening before with `nightly --date next` (Resend delivers at 6 a.m. Eastern). Site and email wording updated EN/FR. No home PC or Task Scheduler. Still to do: SENDING_ENABLED=true and first real email (launch step 13)
+10. Two weeks of Monday/Thursday alerts to own inbox, labelling test
+11. Before real customers: move the run to GitHub Actions (free cron Mon/Thu, phone "Run workflow" button) and move the run's memory (local SQLite) online, so no computer has to be on and there are no duplicate sends
+12. Go live (BIDRO_PHASE5=true)
+
+## Cleanup waiting on Mohammed's OK
+- 2 SYNTHETIC test tenders (SYN-0001, SYN-0003) and 4 test run-log rows (2026-12-21 00:20 UTC) in Supabase, written by a test run before tests were cut off from .env. No emails or matches were written.
 
 ## Not built yet
 - Bid help page booking link and quote tracker (phase 7)

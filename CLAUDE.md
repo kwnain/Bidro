@@ -1,6 +1,6 @@
 # Bidro
 
-Bidro emails small Canadian contractors matching public tenders every weekday at 6 a.m. (only when there is something new), free, with past bid results for similar jobs. Paid work is bid help, quoted per project. Read docs/STATUS.md and docs/DECISIONS.md at the start of every session, and docs/build-pack.md before building.
+Bidro emails small Canadian contractors matching public tenders every Monday and Thursday by 6 a.m. (only when there is something new), free, with past bid results for similar jobs. Paid work is bid help, quoted per project. Read docs/STATUS.md and docs/DECISIONS.md at the start of every session, and docs/build-pack.md before building.
 
 ## Keeping context
 - When something is decided, add a row to docs/DECISIONS.md with the date and the reason. Never delete rows; add a new one that replaces the old.

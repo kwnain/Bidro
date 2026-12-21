@@ -189,6 +189,9 @@ import collector.__main__ as cli
 def _nightly_setup(tmp_path, monkeypatch, sent):
     monkeypatch.setattr(cli, "DB_PATH", tmp_path / "n.sqlite")
     monkeypatch.setattr(cli, "DATA", tmp_path)
+    monkeypatch.setattr(cli, "load_env", lambda: None)  # never pick up the real .env (Supabase, Resend) in tests
+    for k in ("RESEND_API_KEY", "ANTHROPIC_API_KEY"):
+        monkeypatch.delenv(k, raising=False)
     for k in ("SUPABASE_URL", "SUPABASE_SERVICE_KEY", "BIDRO_PHASE5", "ALLOWED_RECIPIENTS"):
         monkeypatch.delenv(k, raising=False)
     monkeypatch.setenv("TEST_EMAIL", "me@example.com")
@@ -246,3 +249,47 @@ def test_supabase_push_shapes(tmp_path, monkeypatch):
     m = posts["matches"][2][0]
     assert "response" not in m and isinstance(m["reasons"], list)
     assert posts["matches"][3] == {"on_conflict": "business_id,tender_id"}
+
+
+# ---------- Monday/Thursday runs delivered at 6 a.m. Eastern (2026-12-20) ----------
+def test_six_am_eastern_follows_daylight_time():
+    assert emailer.six_am_eastern(date(2026, 12, 21)) == "2026-12-21T11:00:00Z"   # winter, UTC-5
+    assert emailer.six_am_eastern(date(2027, 7, 5)) == "2027-07-05T10:00:00Z"     # summer, UTC-4
+    assert emailer.six_am_eastern(date(2027, 3, 14)) == "2027-03-14T10:00:00Z"    # 2nd Sunday of March
+    assert emailer.six_am_eastern(date(2027, 11, 7)) == "2027-11-07T11:00:00Z"    # 1st Sunday of November
+
+
+def test_next_run_day_is_monday_or_thursday():
+    d = cli._day("next")
+    assert d.weekday() in (0, 3) and 1 <= (d - date.today()).days <= 4
+
+
+def test_future_run_is_scheduled_for_6am(tmp_path, monkeypatch):
+    from datetime import timedelta
+    calls = []
+    _nightly_setup(tmp_path, monkeypatch, [])
+    monkeypatch.setattr(emailer, "resend_send", lambda to, *a, **k: calls.append(k.get("scheduled_at")) or {"id": "r1"})
+    cli.main(["seed-test-business"])
+    day = date.today() + timedelta(days=3)
+    cli.main(["nightly", "--date", day.isoformat()])
+    assert calls == [emailer.six_am_eastern(day)]
+
+
+def test_ai_note_reads_text_block(monkeypatch):
+    import io, json as _json
+    from collector import notes
+    seen = {}
+
+    class R(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+
+    def fake(req, timeout=30):
+        seen["body"] = _json.loads(req.data)
+        return R(_json.dumps({"stop_reason": "end_turn", "content": [
+            {"type": "thinking", "thinking": ""},
+            {"type": "text", "text": "Check first: the site visit date.\nOur note: worth a look."}]}).encode())
+    monkeypatch.setattr(notes.urllib.request, "urlopen", fake)
+    check, note = notes.ai_note({"title": "Roof repair"}, "en", "k", "claude-haiku-5-5")
+    assert (check, note) == ("the site visit date.", "worth a look.")
+    assert seen["body"]["thinking"] == {"type": "disabled"} and seen["body"]["model"] == "claude-haiku-5-5"

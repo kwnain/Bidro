@@ -13,7 +13,7 @@ import argparse
 import csv
 import os
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
@@ -118,7 +118,16 @@ def cmd_seed(args):
     return 0
 
 
+RUN_DAYS = (0, 3)  # alerts go out Monday and Thursday (2026-12-20 decision)
+
+
 def _day(s):
+    """A date from YYYY-MM-DD, "next" (the next Monday or Thursday after today), or today."""
+    if s == "next":
+        d = date.today() + timedelta(days=1)
+        while d.weekday() not in RUN_DAYS:
+            d += timedelta(days=1)
+        return d
     return date.fromisoformat(s) if s else date.today()
 
 
@@ -267,7 +276,11 @@ def cmd_past(args):
 
 
 def cmd_nightly(args):
-    """The whole weekday run: collect, load results, sync signups, match, build emails, send, log."""
+    """The whole run: collect, load results, sync signups, match, build emails, send, log.
+
+    Run it the evening before with --date next: emails are built for that day and Resend
+    delivers them at 6 a.m. Eastern. With today's date (or no date) they go out right away.
+    """
     from . import awards, emailer, supa
     today = _day(args.date)
     started = db.now()
@@ -328,7 +341,10 @@ def cmd_nightly(args):
             raise RuntimeError("matches did not reach Supabase, so email buttons would not work; nothing sent")
         hook = (lambda meta, day, rid, status: supa.record_send(meta["business_id"], "alert", day.isoformat(),
                                                                  meta["subject"], len(meta["match_ids"]), rid, status)) if online else None
-        sent, skipped = emailer.send_previews(con, today, DATA / "previews", on_sent=hook)
+        when = emailer.six_am_eastern(today) if today > date.today() else None
+        sent, skipped = emailer.send_previews(con, today, DATA / "previews", on_sent=hook, scheduled_at=when)
+        if when and sent:
+            print(f"{sent} emails scheduled for {when} (6 a.m. Eastern).")
         if skipped:
             print(f"{skipped} emails held back (sending is off or the address isn't allowed yet).")
     step("send", send)

@@ -30,9 +30,9 @@ Past results: if award-columns shows "(not found)" for winner or bidders, the em
 shows the price range and leaves that part out. Send me the column list and I'll map it.
 To check one tender: python -m collector past <reference number> --trade roofing
 
-The whole weekday run in one command (also what Task Scheduler runs, see docs/nightly-run.md):
+The whole run in one command, the evening before a Monday or Thursday (see docs/nightly-run.md):
 
-    python -m collector nightly
+    python -m collector nightly --date next
 
 Then the labelling test from the build pack:
 

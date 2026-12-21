@@ -7,7 +7,7 @@ import html
 import json
 import os
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 from . import awards, db, matcher, notes
@@ -40,7 +40,7 @@ TEXT = {
         "top": "Good morning. {n} new tenders fit {trades} in {area} today.",
         "top_one": "Good morning. 1 new tender fits {trades} in {area} today.",
         "soon": "Closing soon or updated",
-        "new": "New today",
+        "new": "New since our last email",
         "closes": "Closes",
         "site": "Site meeting",
         "none": "None",
@@ -83,7 +83,7 @@ TEXT = {
         "top": "Bonjour. {n} nouveaux appels d'offres correspondent à {trades} dans {area} aujourd'hui.",
         "top_one": "Bonjour. 1 nouvel appel d'offres correspond à {trades} dans {area} aujourd'hui.",
         "soon": "Fermeture prochaine ou mise à jour",
-        "new": "Nouveaux aujourd'hui",
+        "new": "Nouveaux depuis notre dernier envoi",
         "closes": "Fermeture le",
         "site": "Visite des lieux",
         "none": "Aucune",
@@ -376,7 +376,20 @@ def preview_all(con, today, out_dir, save_send=False):
     return written
 
 
-def resend_send(to, subject, html_body, text_body, list_unsubscribe):
+def six_am_eastern(d):
+    """6 a.m. Eastern time on date d, as a UTC timestamp Resend accepts ("2026-12-21T11:00:00Z").
+
+    Canada's Eastern time is UTC-4 from the second Sunday of March to the first Sunday of
+    November (it changes at 2 a.m., so 6 a.m. on either Sunday is already the new time), else UTC-5.
+    """
+    def nth_sunday(month, n):
+        first = date(d.year, month, 1)
+        return first + timedelta(days=(6 - first.weekday()) % 7 + 7 * (n - 1))
+    summer = nth_sunday(3, 2) <= d < nth_sunday(11, 1)
+    return f"{d.isoformat()}T{10 if summer else 11:02d}:00:00Z"
+
+
+def resend_send(to, subject, html_body, text_body, list_unsubscribe, scheduled_at=None):
     key = os.environ.get("RESEND_API_KEY")
     if not key:
         raise RuntimeError("RESEND_API_KEY is not set")
@@ -384,6 +397,8 @@ def resend_send(to, subject, html_body, text_body, list_unsubscribe):
                "html": html_body, "text": text_body,
                "headers": {"List-Unsubscribe": f"<{list_unsubscribe}>",
                            "List-Unsubscribe-Post": "List-Unsubscribe=One-Click"}}
+    if scheduled_at:  # Resend holds it until then; it can be cancelled in the Resend dashboard
+        payload["scheduled_at"] = scheduled_at
     req = urllib.request.Request("https://api.resend.com/emails", data=json.dumps(payload).encode(),
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=30) as resp:
@@ -408,8 +423,10 @@ def send_latest_preview(preview_dir):
     return 0
 
 
-def send_previews(con, today, preview_dir, on_sent=None):
+def send_previews(con, today, preview_dir, on_sent=None, scheduled_at=None):
     """Send today's alert emails. Each address must pass can_send_to; others are skipped and counted.
+
+    With scheduled_at, Resend delivers them at that time instead of right away.
 
     Returns (sent, skipped). One alert per business per day: a second run the same day sends nothing new.
     """
@@ -427,7 +444,8 @@ def send_previews(con, today, preview_dir, on_sent=None):
         status, resend_id = "sent", None
         try:
             resp = resend_send(meta["to"], meta["subject"], stem.with_suffix(".html").read_text(),
-                               stem.with_suffix(".txt").read_text(), meta["list_unsubscribe"])
+                               stem.with_suffix(".txt").read_text(), meta["list_unsubscribe"],
+                               scheduled_at=scheduled_at)
             resend_id = (resp or {}).get("id")
         except Exception as e:  # keep going for the other businesses; the run log shows it
             status = "failed"
