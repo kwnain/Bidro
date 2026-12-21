@@ -135,3 +135,71 @@ def record_run(started_at, status, tenders_new, tenders_updated, results_new, em
                                      "tenders_new": tenders_new, "tenders_updated": tenders_updated,
                                      "results_new": results_new, "emails_sent": emails_sent,
                                      "errors": errors}], prefer="return=minimal")
+
+
+# ---------- the run's memory, kept online (2026-12-20) ----------
+# The local SQLite file (tenders seen, matches, what was emailed) lives in a private Supabase
+# Storage bucket, so a run from GitHub or from the laptop picks up where the last one stopped.
+BUCKET = "collector"
+DB_OBJECT = "bidro.sqlite"
+
+
+def _storage(method, path, data=None, headers=None, timeout=300):
+    key = os.environ["SUPABASE_SERVICE_KEY"]
+    h = {"apikey": key, "Authorization": f"Bearer {key}"}
+    h.update(headers or {})
+    req = urllib.request.Request(os.environ["SUPABASE_URL"].rstrip("/") + "/storage/v1/" + path,
+                                 data=data, method=method, headers=h)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.read()
+
+
+def ensure_bucket():
+    try:
+        _storage("POST", "bucket", json.dumps({"id": BUCKET, "name": BUCKET, "public": False}).encode(),
+                 {"Content-Type": "application/json"})
+    except urllib.error.HTTPError as e:
+        if e.code not in (400, 409):  # 400/409: it already exists
+            raise
+
+
+def download_db(path):
+    """Fetch the online copy over the local file. Returns False if there is no online copy yet."""
+    try:
+        data = _storage("GET", f"object/{BUCKET}/{DB_OBJECT}")
+    except urllib.error.HTTPError as e:
+        if e.code in (400, 404):
+            return False
+        raise
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".download")
+    tmp.write_bytes(data)
+    os.replace(tmp, path)
+    return True
+
+
+def upload_db(path):
+    import sqlite3
+    con = sqlite3.connect(path)
+    con.execute("pragma wal_checkpoint(TRUNCATE)")  # make sure everything is in the one file
+    con.close()
+    ensure_bucket()
+    _storage("POST", f"object/{BUCKET}/{DB_OBJECT}", path.read_bytes(),
+             {"Content-Type": "application/octet-stream", "x-upsert": "true"})
+
+
+def active_businesses():
+    return _req("GET", "businesses", params={"select": "id,email", "status": "eq.active"})
+
+
+def welcomed_ids():
+    """Businesses that already got a welcome or an alert, as Supabase recorded it."""
+    rows = _req("GET", "sends", params={"select": "business_id", "kind": "in.(welcome,alert)", "status": "eq.sent"})
+    return {r["business_id"] for r in rows}
+
+
+def alerts_ran_since(utc_iso):
+    """True if an alert run (ok or partial) started at or after this UTC time."""
+    rows = _req("GET", "collector_runs", params={"select": "id", "started_at": f"gte.{utc_iso}",
+                                                 "status": "in.(ok,partial)", "limit": "1"})
+    return bool(rows)

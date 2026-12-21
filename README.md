@@ -30,9 +30,10 @@ Past results: if award-columns shows "(not found)" for winner or bidders, the em
 shows the price range and leaves that part out. Send me the column list and I'll map it.
 To check one tender: python -m collector past <reference number> --trade roofing
 
-The whole run in one command, the evening before a Monday or Thursday (see docs/nightly-run.md):
+Bidro runs on GitHub every hour (welcomes) and Monday and Thursday mornings (alerts); see docs/nightly-run.md.
+By hand from the laptop, always with the online memory:
 
-    python -m collector nightly --date next
+    python -m collector nightly --online-db --date next
 
 Then the labelling test from the build pack:
 

@@ -58,6 +58,14 @@ TEXT = {
         "credit": "Contains information licensed under the Open Government Licence - Canada.",
         "date_fmt": "%b %-d",
         "all_canada": "Canada",
+        "w_subject": "Welcome to Bidro: {n} open tenders for {biz}",
+        "w_subject_one": "Welcome to Bidro: 1 open tender for {biz}",
+        "w_subject_none": "Welcome to Bidro, {biz}",
+        "w_hello": "Welcome{name}. {n} open tenders fit your work right now.",
+        "w_hello_one": "Welcome{name}. 1 open tender fits your work right now.",
+        "w_hello_none": "Welcome{name}. Nothing open fits your work today.",
+        "w_next": "From now on, new matches arrive every Monday and Thursday by 6 a.m., only when something new fits.",
+        "w_new": "Open now",
     },
     "fr": {
         "hello": "Bonjour{name}. {n} appels d'offres correspondent à votre travail aujourd'hui.",
@@ -101,6 +109,14 @@ TEXT = {
         "credit": "Contient des renseignements autorisés sous la Licence du gouvernement ouvert - Canada.",
         "date_fmt": "%Y-%m-%d",
         "all_canada": "Canada",
+        "w_subject": "Bienvenue chez Bidro : {n} appels d'offres ouverts pour {biz}",
+        "w_subject_one": "Bienvenue chez Bidro : 1 appel d'offres ouvert pour {biz}",
+        "w_subject_none": "Bienvenue chez Bidro, {biz}",
+        "w_hello": "Bienvenue{name}. {n} appels d'offres ouverts correspondent à votre travail en ce moment.",
+        "w_hello_one": "Bienvenue{name}. 1 appel d'offres ouvert correspond à votre travail en ce moment.",
+        "w_hello_none": "Bienvenue{name}. Aucun appel d'offres ouvert ne correspond à votre travail aujourd'hui.",
+        "w_next": "Dorénavant, les nouveaux appels d'offres arrivent chaque lundi et jeudi avant 6 h, seulement quand il y a du nouveau pour vous.",
+        "w_new": "Ouverts en ce moment",
     },
 }
 
@@ -236,9 +252,17 @@ def _past_block(p, s, lang):
 
 
 def build_alert(business, prefs, matches, lang="en", site_url="http://localhost:4321",
-                mailing_address="", booking_url="", note_fn=None, today=None, greeting_name=""):
+                mailing_address="", booking_url="", note_fn=None, today=None, greeting_name="", kind="alert"):
+    """The alert email, or with kind="welcome" the first email after signup: same layout,
+    showing the tenders open right now and saying when the next ones come."""
     lang = lang if lang in TEXT else "en"
-    s = TEXT[lang]
+    s = dict(TEXT[lang])
+    if kind == "welcome":
+        s.update(subject=s["w_subject"], subject_one=s["w_subject_one"], hello=s["w_hello"],
+                 hello_one=s["w_hello_one"], new=s["w_new"],
+                 matched=s["matched"] + " " + s["w_next"])
+        if not matches:
+            s.update(subject=s["w_subject_none"], hello=s["w_hello_none"])
     trades = matcher.load_trades()
     trade_names = ", ".join(trades[t]["name"][lang].lower()
                             for t in prefs.get("trades", []) if t in trades) or s["your_trades"]
@@ -341,39 +365,79 @@ def build_alert(business, prefs, matches, lang="en", site_url="http://localhost:
             "list_unsubscribe": unsub}
 
 
-def preview_all(con, today, out_dir, save_send=False):
-    out_dir = Path(out_dir)
-    out_dir.mkdir(parents=True, exist_ok=True)
+def build_for_business(con, b, today, kind="alert"):
+    """Build one business's email from its unsent matches. Returns (email, match_ids), or (None, [])
+    for an alert with nothing to send. A welcome is built even with no matches."""
     site = os.environ.get("SITE_URL", "http://localhost:4321")
     addr = os.environ.get("MAILING_ADDRESS", "")
     booking = os.environ.get("BOOKING_URL", "")
+    prefs = matcher.prefs_for(con, b["id"])
+    rows = con.execute(
+        """select t.*, m.id as match_id, m.score, m.section, m.action_token from matches m join tenders t on t.id=m.tender_id
+           where m.business_id=? and m.send_id is null order by m.score desc""", (b["id"],)).fetchall()
+    if not rows and kind == "alert":
+        return None, []  # nothing new: no email that day
+    ms = [{"tender": matcher.tender_from_row(r), "score": r["score"], "section": r["section"],
+           "action_token": r["action_token"]} for r in rows]
+    trades = matcher.load_trades()
+    for m in ms:
+        t = m["tender"]
+        mine = [(matcher.score_for_trade(t, trades[c])[0], c) for c in prefs.get("trades", []) if c in trades]
+        trade = max(mine)[1] if mine and max(mine)[0] > 0 else None
+        t["past"] = awards.lookup(con, t, trade, prefs.get("provinces") or [], today)
+    email = build_alert(b, prefs, ms, b["language"], site, addr, booking,
+                        note_fn=lambda t, lang: notes.note_for(con, t, lang), today=today, kind=kind)
+    return email, [r["match_id"] for r in rows]
+
+
+def preview_all(con, today, out_dir, save_send=False):
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
     written = []
     for b in con.execute("select * from businesses where status='active'").fetchall():
         b = dict(b)
-        prefs = matcher.prefs_for(con, b["id"])
-        rows = con.execute(
-            """select t.*, m.id as match_id, m.score, m.section, m.action_token from matches m join tenders t on t.id=m.tender_id
-               where m.business_id=? and m.send_id is null order by m.score desc""", (b["id"],)).fetchall()
-        if not rows:
-            continue  # nothing new: no email that day
-        ms = [{"tender": matcher.tender_from_row(r), "score": r["score"], "section": r["section"],
-               "action_token": r["action_token"]} for r in rows]
-        trades = matcher.load_trades()
-        for m in ms:
-            t = m["tender"]
-            mine = [(matcher.score_for_trade(t, trades[c])[0], c) for c in prefs.get("trades", []) if c in trades]
-            trade = max(mine)[1] if mine and max(mine)[0] > 0 else None
-            t["past"] = awards.lookup(con, t, trade, prefs.get("provinces") or [], today)
-        email = build_alert(b, prefs, ms, b["language"], site, addr, booking,
-                            note_fn=lambda t, lang: notes.note_for(con, t, lang), today=today)
+        email, match_ids = build_for_business(con, b, today)
+        if not email:
+            continue
         stem = f'{today.isoformat()}-{b["id"][:8]}'
         (out_dir / f"{stem}.html").write_text(email["html"], encoding="utf-8")
         (out_dir / f"{stem}.txt").write_text(email["text"], encoding="utf-8")
         (out_dir / f"{stem}.json").write_text(json.dumps(
             {"to": b["email"], "subject": email["subject"], "list_unsubscribe": email["list_unsubscribe"],
-             "business_id": b["id"], "match_ids": [r["match_id"] for r in rows]}), encoding="utf-8")
+             "business_id": b["id"], "match_ids": match_ids}), encoding="utf-8")
         written.append(out_dir / f"{stem}.html")
     return written
+
+
+def send_welcome(con, b, today, on_sent=None, match=True):
+    """Match a new signup against everything open now and send the welcome email at once.
+
+    Returns "sent", "failed" or "held" (sending off, or the address not allowed yet: tried again next run).
+    """
+    if not can_send_to(b["email"]):
+        return "held"
+    if match:
+        matcher.run_for_business(con, b["id"], today)
+    email, match_ids = build_for_business(con, b, today, kind="welcome")
+    status, resend_id = "sent", None
+    try:
+        resp = resend_send(b["email"], email["subject"], email["html"], email["text"], email["list_unsubscribe"])
+        resend_id = (resp or {}).get("id")
+    except Exception as e:  # recorded as failed; the run log shows it
+        status = "failed"
+        print(f"Welcome failed for {b['id'][:8]}: {e}")
+    cur = con.execute(
+        "insert into sends (business_id, kind, send_date, subject, match_count, status, sent_at, created_at) "
+        "values (?,?,?,?,?,?,?,?)",
+        (b["id"], "welcome", today.isoformat(), email["subject"], len(match_ids), status,
+         db.now() if status == "sent" else None, db.now()))
+    if status == "sent" and match_ids:
+        con.execute(f"update matches set send_id=? where id in ({','.join('?' * len(match_ids))})",
+                    [cur.lastrowid, *match_ids])
+    con.commit()
+    if on_sent:
+        on_sent(b, today, email["subject"], len(match_ids), resend_id, status)
+    return status
 
 
 def six_am_eastern(d):

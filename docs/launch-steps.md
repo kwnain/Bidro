@@ -105,9 +105,9 @@ python -m collector awards
 3. Run python -m collector nightly --date next (the evening before a Monday or Thursday; Resend delivers it at 6 a.m. Eastern). To get it right away instead, use today's date, for example --date 2026-12-21.
 4. Check your inbox and spam folder, on your computer and your phone. Press each button once to check it works.
 
-### 14. Run it twice a week (2 minutes each time)
+### 14. Runs on GitHub (5 minutes, once)
 
-Updated 2026-12-20: alerts go out Monday and Thursday, and you start each run by hand the evening before (Sunday and Wednesday), from the laptop, as in docs/nightly-run.md. No Task Scheduler. Before real customers, the run moves to GitHub Actions so no computer has to be on.
+Updated 2026-12-20: Bidro runs on GitHub's computers, every hour for welcome emails and Monday and Thursday from 4 a.m. Eastern for alerts. No computer has to be on. Setup: upload the memory once (python -m collector db-push), then paste the whole .env into the repository secret BIDRO_ENV. Details in docs/nightly-run.md.
 
 ### 15. Two weeks on your own inbox
 

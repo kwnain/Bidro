@@ -1,32 +1,50 @@
-# Running Bidro (Monday and Thursday alerts)
+# Running Bidro
 
-Alerts go out Monday and Thursday. Mohammed starts each run by hand the evening before
-(Sunday and Wednesday), usually by asking Claude Code to "run Bidro" on the laptop. The run
-collects every open tender, loads the latest award results, pulls new signups and answers
-from Supabase, matches, builds the emails, and hands them to Resend to deliver at 6 a.m.
-Eastern the next morning. Then it logs the run.
+Updated 2026-12-20. Bidro runs on GitHub's computers, so no computer has to be on
+(.github/workflows/bidro.yml, free for a private repo at this size).
 
-The command, from C:\bidro:
+## What runs when
 
-    .venv\Scripts\python.exe -m collector nightly --date next
+- **Every hour:** welcome emails. A new signup gets, within the hour, the tenders open right
+  now that fit them. When nobody new is waiting, the run stops in seconds.
+- **Monday and Thursday, from 4 a.m. Eastern:** the alert run, once a day. It collects every
+  open tender, loads the latest award results, pulls signups and button answers from Supabase,
+  matches, and emails each business what's new for them, so it's in by 6 a.m.
+- **Run it now:** github.com/kwnain/Bidro, Actions, "Bidro run", "Run workflow". Works in the
+  GitHub phone app too. Task "auto" does whatever is due, "welcome" only welcomes,
+  "alerts" runs the alerts right away.
 
-"next" means the next Monday or Thursday. The emails are built for that day (subject,
-"closes in N days") and scheduled for 6 a.m. Eastern. Until then they sit in Resend,
-where a scheduled email can still be cancelled from the Resend dashboard (Emails).
+## Memory
 
-Missed the evening? Run it the same morning with today's date and the emails go out
-right away:
+What Bidro has seen and sent (the SQLite file) lives online in a private Supabase Storage
+bucket ("collector"). Each run fetches it first and saves it after, so there are no duplicate
+emails wherever it runs. Runs never overlap: GitHub runs one at a time.
 
-    .venv\Scripts\python.exe -m collector nightly --date 2026-12-21
+## Settings
 
-Run it from one computer only. Bidro's memory (tenders seen, matches already emailed)
-lives in data\bidro.sqlite on that computer; another computer would email duplicates.
-That is the laptop for now. Before real customers, the run moves to GitHub Actions (free,
-on a schedule, with a "Run workflow" button that works from a phone) and its memory moves
-online, so no computer has to be on.
+One repository secret, BIDRO_ENV, holds the whole .env file (Settings, Secrets and variables,
+Actions). Change a setting by editing .env on the laptop and pasting it into BIDRO_ENV again.
+Until BIDRO_ENV is set, every run skips quietly.
 
-If one step fails (say the government site is down), the others still run and the
-problem is listed at the end. A second run for the same day sends nothing new.
+## By hand from the laptop (rarely needed)
 
-Sending stays off until SENDING_ENABLED=true in .env, and before phase 5 it only
-ever reaches TEST_EMAIL, whatever else is set.
+Always with --online-db, so the laptop uses the same memory:
+
+    .venv\Scripts\python.exe -m collector nightly --online-db --date next
+    .venv\Scripts\python.exe -m collector welcome --online-db
+
+"--date next" builds the alerts for the next Monday or Thursday and Resend delivers them at
+6 a.m. Eastern; today's date sends at once. Never run without --online-db once GitHub is on:
+a run on old memory would email duplicates.
+
+    .venv\Scripts\python.exe -m collector db-push   upload the laptop's memory (first setup only)
+    .venv\Scripts\python.exe -m collector db-pull   download the online memory to look at it
+
+## Safety
+
+If one step fails (say the government site is down), the others still run and the problem is
+listed in the run log (Supabase, collector_runs). A failed alert run is tried again the next
+hour that day. A second alert run the same day sends nothing new.
+
+Sending stays off until SENDING_ENABLED=true, and before phase 5 it only ever reaches
+TEST_EMAIL, whatever else is set.

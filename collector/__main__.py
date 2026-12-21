@@ -13,7 +13,7 @@ import argparse
 import csv
 import os
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import yaml
@@ -302,9 +302,7 @@ def cmd_nightly(args):
     tsrc = next(s for s in sources if s["id"] == "canadabuys_tenders")
 
     def collect():
-        for t in canadabuys.parse(canadabuys.download(tsrc["full_url"])):
-            counts[db.upsert_tender(con, t)] += 1
-        con.commit()
+        _collect_tenders(con, tsrc, counts)
     step("tenders", collect)
 
     asrc = next(s for s in sources if s["id"] == "canadabuys_awards")
@@ -323,6 +321,8 @@ def cmd_nightly(args):
         step("sources up", lambda: supa.push_sources(sources))
         step("signups down", lambda: supa.pull_businesses(con))
         step("answers down", lambda: supa.pull_responses(con))
+
+    step("welcomes", lambda: do_welcomes(con, date.today(), online, tsrc))
 
     def match():
         for b in con.execute("select id, business_name from businesses where status='active'").fetchall():
@@ -358,6 +358,128 @@ def cmd_nightly(args):
     return 0 if status == "ok" else 1
 
 
+def _collect_tenders(con, tsrc, counts=None):
+    """Read every open federal tender into the local file and note when that last worked."""
+    counts = counts if counts is not None else {"new": 0, "updated": 0, "same": 0}
+    for t in canadabuys.parse(canadabuys.download(tsrc["full_url"])):
+        counts[db.upsert_tender(con, t)] += 1
+    con.execute("update sources set last_success_at=?, last_error=null where id=?", (db.now(), tsrc["id"]))
+    con.commit()
+    return counts
+
+
+def _tenders_fresh(con, tsrc, hours=20):
+    row = con.execute("select last_success_at from sources where id=?", (tsrc["id"],)).fetchone()
+    if not row or not row["last_success_at"]:
+        return False
+    last = datetime.fromisoformat(row["last_success_at"].replace("Z", "+00:00"))
+    if last.tzinfo is None:
+        last = last.replace(tzinfo=timezone.utc)
+    return datetime.now(timezone.utc) - last < timedelta(hours=hours)
+
+
+def do_welcomes(con, today, online, tsrc):
+    """Send each new signup its welcome email: the tenders open right now that fit them.
+
+    A signup is new until it has a sent welcome or alert, in the local file and (when online) in Supabase.
+    Signups that can't be emailed yet (sending off, or not on the allowed list) wait for a later run.
+    """
+    from . import emailer, supa
+    done = set()
+    if online:
+        supa.pull_businesses(con)
+        supa.pull_responses(con)
+        done = supa.welcomed_ids()
+    done |= {r[0] for r in con.execute(
+        "select distinct business_id from sends where status='sent' and kind in ('welcome','alert')")}
+    todo = [dict(b) for b in con.execute("select * from businesses where status='active'")
+            if b["id"] not in done and emailer.can_send_to(b["email"])]
+    if not todo:
+        return 0
+    if not _tenders_fresh(con, tsrc):
+        _collect_tenders(con, tsrc)
+    hook = None
+    if online:
+        hook = lambda b, day, subject, n, rid, status: supa.record_send(
+            b["id"], "welcome", day.isoformat(), subject, n, rid, status)
+    sent = 0
+    for b in todo:
+        matcher.run_for_business(con, b["id"], today)
+        if online:
+            supa.push_unsent_matches(con)  # the email's buttons need these first; raises if it fails
+        if emailer.send_welcome(con, b, today, on_sent=hook, match=False) == "sent":
+            sent += 1
+    print(f"Welcome emails sent: {sent} of {len(todo)}.")
+    return sent
+
+
+def cmd_welcome(args):
+    from . import supa
+    sources = load_sources()
+    con = db.connect(DB_PATH)
+    db.sync_sources(con, sources)
+    tsrc = next(s for s in sources if s["id"] == "canadabuys_tenders")
+    do_welcomes(con, date.today(), supa.configured(), tsrc)
+    return 0
+
+
+def eastern_now():
+    """The current time in Eastern Canada, as a naive datetime (same daylight rule as the emails)."""
+    from . import emailer
+    utc = datetime.now(timezone.utc).replace(tzinfo=None)
+    summer = emailer.six_am_eastern(utc.date()).endswith("T10:00:00Z")
+    return utc - timedelta(hours=4 if summer else 5)
+
+
+ALERT_HOUR_ET = 4  # cloud alert runs start from 4 a.m. Eastern, so emails are in by 6
+
+
+def cmd_cloud(args):
+    """What GitHub runs every hour: welcomes for new signups, and on Monday and Thursday
+    from 4 a.m. Eastern the alert run, once. Uses the online memory."""
+    from . import emailer, supa
+    if not supa.configured():
+        print("Supabase settings are missing.")
+        return 1
+    et = eastern_now()
+    task = args.task
+    alerts_due = task == "alerts" or (task == "auto" and et.weekday() in RUN_DAYS and et.hour >= ALERT_HOUR_ET
+                                      and not supa.alerts_ran_since(
+                                          (et.replace(hour=0, minute=0, second=0, microsecond=0)
+                                           + (datetime.now(timezone.utc).replace(tzinfo=None) - et)).isoformat() + "Z"))
+    welcomes_due = task in ("auto", "welcome") and bool(
+        {b["id"] for b in supa.active_businesses()
+         if emailer.can_send_to(b["email"])} - supa.welcomed_ids())
+    if not (alerts_due or welcomes_due):
+        print(f"Nothing to do ({et:%a %H:%M} Eastern).")
+        return 0
+    if not supa.download_db(DB_PATH):
+        print("No online memory yet. Run 'python -m collector db-push' once from the laptop.")
+        return 1
+    code = 0
+    try:
+        if welcomes_due:
+            cmd_welcome(args)
+        if alerts_due:
+            code = cmd_nightly(argparse.Namespace(date=et.date().isoformat()))
+    finally:
+        supa.upload_db(DB_PATH)  # always save what was sent, even after a failure
+    return code
+
+
+def cmd_db_push(args):
+    from . import supa
+    supa.upload_db(DB_PATH)
+    print(f"Uploaded {DB_PATH.name} ({DB_PATH.stat().st_size // 1024} KB) to Supabase Storage.")
+    return 0
+
+
+def cmd_db_pull(args):
+    from . import supa
+    print("Downloaded." if supa.download_db(DB_PATH) else "There is no online copy yet.")
+    return 0
+
+
 def main(argv=None):
     load_env()
     p = argparse.ArgumentParser(prog="collector")
@@ -386,6 +508,13 @@ def main(argv=None):
     aw.add_argument("--latest", action="store_true", help="only this fiscal year's file")
     ng = sub.add_parser("nightly")
     ng.add_argument("--date")
+    ng.add_argument("--online-db", action="store_true", help="use the online memory: fetch it first, save it after")
+    wl = sub.add_parser("welcome")
+    wl.add_argument("--online-db", action="store_true", help="use the online memory: fetch it first, save it after")
+    cl = sub.add_parser("cloud")
+    cl.add_argument("--task", choices=["auto", "welcome", "alerts"], default="auto")
+    sub.add_parser("db-push")
+    sub.add_parser("db-pull")
     pa = sub.add_parser("past")
     pa.add_argument("ref")
     pa.add_argument("--trade", default="roofing")
@@ -396,8 +525,18 @@ def main(argv=None):
         "label-me": cmd_label_me, "score-labels": cmd_score_labels,
         "email-preview": cmd_email_preview, "send-test": cmd_send_test,
         "award-columns": cmd_award_columns, "awards": cmd_awards, "past": cmd_past,
-        "nightly": cmd_nightly,
+        "nightly": cmd_nightly, "welcome": cmd_welcome, "cloud": cmd_cloud,
+        "db-push": cmd_db_push, "db-pull": cmd_db_pull,
     }[args.cmd]
+    if getattr(args, "online_db", False):
+        from . import supa
+        if not supa.download_db(DB_PATH):
+            print("No online memory yet. Run 'python -m collector db-push' once first.")
+            return 1
+        try:
+            return handler(args)
+        finally:
+            supa.upload_db(DB_PATH)
     return handler(args)
 
 

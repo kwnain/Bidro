@@ -1,0 +1,48 @@
+# Bidro's run, on GitHub's computers (free for a private repo at this size).
+# Every hour: welcome emails for new signups (stops at once when there are none).
+# Monday and Thursday from 4 a.m. Eastern: the alert run, once.
+# "Run workflow" on the Actions tab (also in the GitHub phone app) runs it now:
+# task "auto" does whatever is due, "welcome" only welcomes, "alerts" the alert run right away.
+# Settings come from one repository secret, BIDRO_ENV: the whole .env file.
+name: Bidro run
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+    inputs:
+      task:
+        description: "auto, welcome or alerts"
+        required: true
+        default: auto
+        type: choice
+        options: [auto, welcome, alerts]
+
+concurrency:
+  group: bidro-run          # one run at a time, so two runs never write the memory at once
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: collector/requirements.txt
+      - run: pip install -r collector/requirements.txt
+      - name: Write settings
+        env:
+          BIDRO_ENV: ${{ secrets.BIDRO_ENV }}
+        run: |
+          if [ -z "$BIDRO_ENV" ]; then echo "The BIDRO_ENV secret is not set yet, so there is nothing to run."; echo "SKIP=1" >> "$GITHUB_ENV"; exit 0; fi
+          printf '%s\n' "$BIDRO_ENV" > .env
+      - name: Run
+        if: env.SKIP != '1'
+        run: python -m collector cloud --task "${{ inputs.task || 'auto' }}"

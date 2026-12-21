@@ -202,10 +202,20 @@ def _nightly_setup(tmp_path, monkeypatch, sent):
     monkeypatch.setattr(emailer, "resend_send", lambda to, *a, **k: sent.append(to) or {"id": "r1"})
 
 
+def _mark_welcomed(day="2026-12-01"):
+    """Pretend every business already got its welcome, so a run tests the regular alert."""
+    con = db.connect(cli.DB_PATH)
+    for (bid,) in con.execute("select id from businesses").fetchall():
+        con.execute("insert into sends (business_id, kind, send_date, subject, match_count, status, sent_at, created_at) "
+                    "values (?,?,?,?,?,?,?,?)", (bid, "welcome", day, "w", 0, "sent", db.now(), db.now()))
+    con.commit()
+
+
 def test_nightly_sends_once_to_test_address(tmp_path, monkeypatch):
     sent = []
     _nightly_setup(tmp_path, monkeypatch, sent)
     assert cli.main(["seed-test-business"]) == 0
+    _mark_welcomed()
     assert cli.main(["nightly", "--date", "2026-12-14"]) == 0
     assert sent == ["me@example.com"]
     html_files = list(tmp_path.glob("previews/2026-12-14-*.html"))
@@ -270,6 +280,7 @@ def test_future_run_is_scheduled_for_6am(tmp_path, monkeypatch):
     _nightly_setup(tmp_path, monkeypatch, [])
     monkeypatch.setattr(emailer, "resend_send", lambda to, *a, **k: calls.append(k.get("scheduled_at")) or {"id": "r1"})
     cli.main(["seed-test-business"])
+    _mark_welcomed()
     day = date.today() + timedelta(days=3)
     cli.main(["nightly", "--date", day.isoformat()])
     assert calls == [emailer.six_am_eastern(day)]
@@ -312,3 +323,52 @@ def test_long_note_asks_again_then_falls_back(monkeypatch):
     monkeypatch.setattr(notes, "_ask", lambda *a: (long_line, long_line))
     with __import__("pytest").raises(ValueError):
         notes.ai_note({"title": "x"}, "en", "k", "m")
+
+
+def test_new_signup_gets_welcome_with_open_tenders_once(tmp_path, monkeypatch):
+    got = []
+    _nightly_setup(tmp_path, monkeypatch, [])
+    monkeypatch.setattr(emailer, "resend_send", lambda to, subject, html_body, *a, **k:
+                        got.append((to, subject, html_body, k.get("scheduled_at"))) or {"id": "r1"})
+    cli.main(["seed-test-business"])
+    cli.main(["run", "--file", str(Path(__file__).parent / "fixtures" / "canadabuys_synthetic.csv")])
+    assert cli.main(["welcome"]) == 0
+    assert len(got) == 1
+    to, subject, body, when = got[0]
+    assert to == "me@example.com" and subject.startswith("Welcome to Bidro") and when is None
+    assert "Open now" in body or "Closing soon" in body
+    assert "every Monday and Thursday" in body
+    cli.main(["welcome"])                         # never twice
+    assert len(got) == 1
+    con = db.connect(cli.DB_PATH)
+    assert con.execute("select count(*) from matches where send_id is null").fetchone()[0] == 0
+
+
+def test_welcome_waits_while_address_not_allowed(tmp_path, monkeypatch):
+    got = []
+    _nightly_setup(tmp_path, monkeypatch, got)
+    monkeypatch.setenv("SENDING_ENABLED", "false")
+    cli.main(["seed-test-business"])
+    cli.main(["welcome"])
+    assert got == []
+    con = db.connect(cli.DB_PATH)
+    assert con.execute("select count(*) from sends").fetchone()[0] == 0   # tried again on a later run
+
+
+def test_welcome_fr_and_no_matches_wording():
+    b = {"business_name": "Toits ABC", "unsubscribe_token": "u1"}
+    e = emailer.build_alert(b, {"trades": ["roofing"], "provinces": ["QC"]}, [], "fr", kind="welcome")
+    assert e["subject"] == "Bienvenue chez Bidro, Toits ABC"
+    assert "Aucun appel d'offres ouvert" in e["text"] and "chaque lundi et jeudi" in e["text"]
+
+
+def test_cloud_does_nothing_when_nothing_is_due(tmp_path, monkeypatch):
+    from collector import supa
+    _nightly_setup(tmp_path, monkeypatch, [])
+    monkeypatch.setenv("SUPABASE_URL", "https://example.invalid")
+    monkeypatch.setenv("SUPABASE_SERVICE_KEY", "x")
+    monkeypatch.setattr(supa, "alerts_ran_since", lambda iso: True)
+    monkeypatch.setattr(supa, "active_businesses", lambda: [{"id": "b1", "email": "me@example.com"}])
+    monkeypatch.setattr(supa, "welcomed_ids", lambda: {"b1"})
+    monkeypatch.setattr(supa, "download_db", lambda path: (_ for _ in ()).throw(AssertionError("should not download")))
+    assert cli.main(["cloud"]) == 0

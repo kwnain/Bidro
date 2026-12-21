@@ -47,15 +47,15 @@ Last updated: 2026-12-19
 
 ## Road to the first real customers (agreed order, 2026-12-20)
 1. Mailing address (CASL: every email footer, including the welcome email). Mohammed picks a PO box or virtual mailbox. Blocks everything that emails anyone but him.
-2. Welcome email: the welcome page promises one, but nothing sends it yet. Build it (EN/FR, unsubscribe link, mailing address).
+2. ~~Welcome email~~ Built 2026-12-20: sent within the hour of signup with the open tenders that fit (EN/FR, same layout as alerts). Welcome page wording updated.
 3. First real alert to TEST_EMAIL (launch step 13), then two weeks reading his own Monday/Thursday alerts, plus the labelling test (50 tenders, two trades) to check matching.
-4. Move the run to GitHub Actions with its memory online (no duplicates, no computer left on).
+4. GitHub run built 2026-12-20 (.github/workflows/bidro.yml, memory in Supabase Storage). Still to do: db-push once, then Mohammed pastes .env into the BIDRO_ENV secret. Until then runs skip quietly.
 5. Meanwhile, Mohammed lines up 5 to 10 friendly contractors he knows personally (not Cycom clients) who sign up themselves on bidro.ca, so consent is theirs. Their alerts stay held back until step 6.
 6. Turn on: BIDRO_PHASE5=true and their addresses in ALLOWED_RECIPIENTS. Done when they get correct alerts for two weeks with nothing in spam.
 Also before strangers (not friends): real privacy/terms text and a Quebec French proofread.
 
 ## Not built yet
-- Welcome email (promised on the welcome page)
+- Direct links for CanadaBuys' own notices: 520 of 952 open tenders have no link in the government file, so the email links to the CanadaBuys home page
 - Bid help page booking link and quote tracker (phase 7)
 - Privacy and terms wording (needs real legal text)
 - Quebec French proofread

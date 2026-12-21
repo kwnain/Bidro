@@ -265,7 +265,7 @@ Neither version names Cycom or any client.
 
 **Button:** Start my matches
 
-**After signing up:** You're in. Your first matches arrive on the next Monday or Thursday morning with something new. Check your inbox for a welcome email, and add alerts@bidro.ca to your contacts so we don't land in spam.
+**After signing up:** You're in. Within the hour we'll email you the open tenders that fit your work right now. After that, new ones come every Monday and Thursday by 6 a.m. Add alerts@bidro.ca to your contacts so we don't land in spam.
 
 ### Français
 
@@ -279,7 +279,7 @@ Neither version names Cycom or any client.
 
 **Bouton :** Commencer
 
-**Après l'inscription :** C'est fait. Vos premiers appels d'offres arriveront le prochain lundi ou jeudi matin où il y aura du nouveau. Surveillez votre boîte de réception pour le courriel de bienvenue, et ajoutez alerts@bidro.ca à vos contacts pour éviter les courriels indésirables.
+**Après l'inscription :** C'est fait. D'ici une heure, nous vous enverrons les appels d'offres ouverts qui correspondent à votre travail en ce moment. Ensuite, les nouveaux arrivent chaque lundi et jeudi avant 6 h. Ajoutez alerts@bidro.ca à vos contacts pour éviter les courriels indésirables.
 
 ## My account
 
@@ -329,15 +329,27 @@ Neither version names Cycom or any client.
 
 ### Welcome (EN)
 
-**Subject:** You're set up for tender matches
+Sent within the hour after signup (2026-12-20). Same layout as the alert, built from the tenders open right now that fit the business, so the first email is already useful.
 
-**Body:** Hi \[first name\], thanks for signing up. Starting \[next Monday or Thursday\], you'll get public tenders for \[trades\] in \[area\] by 6 a.m. every Monday and Thursday with something new. If a match is off, tap Not for me and we'll send fewer like it. If you ever want help with a bid, reply to this email or book a free 15-minute call. Mohammed, Bidro
+**Subject:** Welcome to Bidro: \[n\] open tenders for \[business\] (none open: Welcome to Bidro, \[business\])
+
+**Top line:** Welcome, \[first name\]. \[n\] open tenders fit your work right now. (none: Nothing open fits your work today.)
+
+**Under it:** Matched to \[trades\] in \[area\]. From now on, new matches arrive every Monday and Thursday by 6 a.m., only when something new fits.
+
+**Section heading:** Open now (and Closing soon or updated, as in the alert)
+
+Then the same tender cards, buttons, bid-help box and footer as the alert.
 
 ### Bienvenue (FR)
 
-**Objet :** Vos appels d'offres sont prêts
+**Objet :** Bienvenue chez Bidro : \[n\] appels d'offres ouverts pour \[entreprise\] (aucun : Bienvenue chez Bidro, \[entreprise\])
 
-**Texte :** Bonjour \[prénom\], merci de votre inscription. À partir du \[prochain lundi ou jeudi\], vous recevrez les appels d'offres publics pour \[métiers\] dans \[région\] avant 6 h, chaque lundi et jeudi où il y a du nouveau. Si un appel d'offres ne vous convient pas, cliquez sur « Pas pour moi » et nous vous en enverrons moins de ce genre. Pour de l'aide avec une soumission, répondez à ce courriel ou réservez un appel gratuit de 15 minutes. Mohammed, Bidro
+**Première ligne :** Bienvenue, \[prénom\]. \[n\] appels d'offres ouverts correspondent à votre travail en ce moment. (aucun : Aucun appel d'offres ouvert ne correspond à votre travail aujourd'hui.)
+
+**En dessous :** Sélection : \[métiers\], \[région\]. Dorénavant, les nouveaux appels d'offres arrivent chaque lundi et jeudi avant 6 h, seulement quand il y a du nouveau pour vous.
+
+**Titre de section :** Ouverts en ce moment
 
 ### Quote (EN)
 
