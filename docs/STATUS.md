@@ -45,7 +45,17 @@ Last updated: 2026-12-19
 ## Cleanup waiting on Mohammed's OK
 - 2 SYNTHETIC test tenders (SYN-0001, SYN-0003) and 4 test run-log rows (2026-12-21 00:20 UTC) in Supabase, written by a test run before tests were cut off from .env. No emails or matches were written.
 
+## Road to the first real customers (agreed order, 2026-12-20)
+1. Mailing address (CASL: every email footer, including the welcome email). Mohammed picks a PO box or virtual mailbox. Blocks everything that emails anyone but him.
+2. Welcome email: the welcome page promises one, but nothing sends it yet. Build it (EN/FR, unsubscribe link, mailing address).
+3. First real alert to TEST_EMAIL (launch step 13), then two weeks reading his own Monday/Thursday alerts, plus the labelling test (50 tenders, two trades) to check matching.
+4. Move the run to GitHub Actions with its memory online (no duplicates, no computer left on).
+5. Meanwhile, Mohammed lines up 5 to 10 friendly contractors he knows personally (not Cycom clients) who sign up themselves on bidro.ca, so consent is theirs. Their alerts stay held back until step 6.
+6. Turn on: BIDRO_PHASE5=true and their addresses in ALLOWED_RECIPIENTS. Done when they get correct alerts for two weeks with nothing in spam.
+Also before strangers (not friends): real privacy/terms text and a Quebec French proofread.
+
 ## Not built yet
+- Welcome email (promised on the welcome page)
 - Bid help page booking link and quote tracker (phase 7)
 - Privacy and terms wording (needs real legal text)
 - Quebec French proofread
