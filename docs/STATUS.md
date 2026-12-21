@@ -54,6 +54,12 @@ Last updated: 2026-12-19
 6. Turn on: BIDRO_PHASE5=true and their addresses in ALLOWED_RECIPIENTS. Done when they get correct alerts for two weeks with nothing in spam.
 Also before strangers (not friends): real privacy/terms text and a Quebec French proofread.
 
+## Finding customers: what the data says (2026-12-20)
+- Open federal tenders per trade right now (956 open): furniture 33, general contracting 29, electrical 11, engineering 9, plumbing/HVAC 7, security systems 6, janitorial 5, AV/IT 4, roofing 2, landscaping 2. Federal-only alerts are thin for most single trades in one province; general contracting and electrical have the volume.
+- Losing bidders can't be found from allowed sources: federal award files name only the winner (14,764 different winners in 31,321 awards), and the portals that list all bidders are blocked or unread.
+- Mohammed's idea: target small firms on Google in the same fields that don't bid yet. They need the alerts most and are the likeliest bid-help customers. Past winners still fit the free alerts.
+- Biggest lever on volume: more sources. SEAO (Quebec, open data, CC BY) is allowed and off; turning it on is phase 8.
+
 ## Not built yet
 - Direct links for CanadaBuys' own notices: 520 of 952 open tenders have no link in the government file, so the email links to the CanadaBuys home page
 - Bid help page booking link and quote tracker (phase 7)
