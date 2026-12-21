@@ -57,6 +57,7 @@ Also before strangers (not friends): real privacy/terms text and a Quebec French
 ## Finding customers: what the data says (2026-12-20)
 - Open federal tenders per trade right now (956 open): furniture 33, general contracting 29, electrical 11, engineering 9, plumbing/HVAC 7, security systems 6, janitorial 5, AV/IT 4, roofing 2, landscaping 2. Federal-only alerts are thin for most single trades in one province; general contracting and electrical have the volume.
 - Losing bidders can't be found from allowed sources: federal award files name only the winner (14,764 different winners in 31,321 awards), and the portals that list all bidders are blocked or unread.
+- Started 2026-12-20: 16 Ottawa firms listed in docs/outreach.md (8 general contractors, 8 electricians) with a call script and EN/FR email. Don't invite sign-ups until the address, GitHub secret and live sending are done.
 - Mohammed's idea: target small firms on Google in the same fields that don't bid yet. They need the alerts most and are the likeliest bid-help customers. Past winners still fit the free alerts.
 - Biggest lever on volume: more sources. SEAO (Quebec, open data, CC BY) is allowed and off; turning it on is phase 8.
 
