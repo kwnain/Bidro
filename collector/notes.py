@@ -6,6 +6,7 @@ the tender's own fields, so the morning email never waits on the API.
 """
 import json
 import os
+import re
 import urllib.request
 from datetime import date, datetime
 
@@ -51,15 +52,36 @@ def _add_spend(con, usd):
     con.commit()
 
 
-def ai_note(t, lang, key, model):
-    prompt = (
-        "You write two short lines for a small contractor about a public tender. "
-        "Line 1 starts with 'Check first:' and names the one thing to check before bidding. "
-        "Line 2 starts with 'Our note:' and says in plain words whether it looks worth a look. "
-        "No prices, no promises, no more than 20 words a line. "
-        + ("Write in Canadian French, with 'À vérifier :' and 'Notre avis :'. " if lang == "fr" else "")
-        + "\n\nTender:\n" + json.dumps({k: t.get(k) for k in ("title", "buyer", "description", "closes_at", "addenda_count", "unspsc_text")}, ensure_ascii=False)
+MAX_WORDS = 20      # asked for in the prompt
+HARD_MAX_WORDS = 24  # past this, ask once more; still too long means the plain lines are used
+
+
+def tidy(line, lang="en"):
+    """Clean one note line: no dashes (house style), capital first letter, French "ce" before a vowel."""
+    line = line.strip().replace(" \u2014 ", ", ").replace("\u2014", ", ").replace("\u2013", "-")
+    if lang == "fr":
+        line = re.sub(r"\b([Cc])e (?=[aeiouyàâéèêëîïôûhAEIOUYÀÂÉÈÊËÎÏÔÛH])", r"\1et ", line)
+    return line[:1].upper() + line[1:]
+
+
+def _prompt(t, lang, retry=False):
+    fr = lang == "fr"
+    return (
+        "You write two short lines for a small contractor about a public tender.\n"
+        + ("Line 1 starts with 'À vérifier :'" if fr else "Line 1 starts with 'Check first:'")
+        + " and names the one thing to check before bidding, such as a mandatory site visit, a licence, "
+        "a bond, a security clearance, a pre-qualification or an amended deadline, when the tender says so.\n"
+        + ("Line 2 starts with 'Notre avis :'" if fr else "Line 2 starts with 'Our note:'")
+        + " and says in plain words whether it looks worth a look, and why.\n"
+        f"Each line is one sentence of {MAX_WORDS} words or fewer. No prices, no promises, no dashes, "
+        "nothing the tender text does not support.\n"
+        + ("Write in correct Canadian French: for example 'cet appel d'offres', never 'ce appel'.\n" if fr else "")
+        + (f"Your last answer was too long. Keep each line under {MAX_WORDS} words.\n" if retry else "")
+        + "\nTender:\n" + json.dumps({k: t.get(k) for k in ("title", "buyer", "description", "closes_at", "addenda_count", "unspsc_text")}, ensure_ascii=False)
     )
+
+
+def _ask(prompt, key, model):
     # Thinking is on by default on Claude Haiku 5.5 and would use up max_tokens on a two-line job,
     # so turn it off (allowed at the default "medium" effort).
     body = json.dumps({"model": model, "max_tokens": 200, "thinking": {"type": "disabled"},
@@ -76,6 +98,15 @@ def ai_note(t, lang, key, model):
     if len(lines) < 2:
         raise ValueError("unexpected note format")
     return lines[0], lines[1]
+
+
+def ai_note(t, lang, key, model):
+    """Two tidy lines, each at most HARD_MAX_WORDS words. Asks once more if too long, else raises."""
+    for retry in (False, True):
+        lines = tuple(tidy(l, lang) for l in _ask(_prompt(t, lang, retry), key, model))
+        if all(len(l.split()) <= HARD_MAX_WORDS for l in lines):
+            return lines
+    raise ValueError("note too long")
 
 
 def note_for(con, t, lang="en"):

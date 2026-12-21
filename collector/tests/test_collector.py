@@ -291,5 +291,24 @@ def test_ai_note_reads_text_block(monkeypatch):
             {"type": "text", "text": "Check first: the site visit date.\nOur note: worth a look."}]}).encode())
     monkeypatch.setattr(notes.urllib.request, "urlopen", fake)
     check, note = notes.ai_note({"title": "Roof repair"}, "en", "k", "claude-haiku-5-5")
-    assert (check, note) == ("the site visit date.", "worth a look.")
+    assert (check, note) == ("The site visit date.", "Worth a look.")
     assert seen["body"]["thinking"] == {"type": "disabled"} and seen["body"]["model"] == "claude-haiku-5-5"
+
+
+def test_note_tidy_rules():
+    from collector import notes
+    assert notes.tidy("whether you hold it \u2014 check") == "Whether you hold it, check"
+    assert notes.tidy("delivery May\u2013June 2027") == "Delivery May-June 2027"
+    assert notes.tidy("Ce appel d'offres vaut un coup d'oeil.", "fr") == "Cet appel d'offres vaut un coup d'oeil."
+    assert notes.tidy("ce h\u00f4pital et ce contrat", "fr") == "Cet h\u00f4pital et ce contrat"
+
+
+def test_long_note_asks_again_then_falls_back(monkeypatch):
+    from collector import notes
+    long_line = " ".join(["word"] * 30)
+    replies = iter([(long_line, "fine"), ("short one", "short two")])
+    monkeypatch.setattr(notes, "_ask", lambda *a: next(replies))
+    assert notes.ai_note({"title": "x"}, "en", "k", "m") == ("Short one", "Short two")
+    monkeypatch.setattr(notes, "_ask", lambda *a: (long_line, long_line))
+    with __import__("pytest").raises(ValueError):
+        notes.ai_note({"title": "x"}, "en", "k", "m")
