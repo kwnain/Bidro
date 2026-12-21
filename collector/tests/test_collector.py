@@ -372,3 +372,18 @@ def test_cloud_does_nothing_when_nothing_is_due(tmp_path, monkeypatch):
     monkeypatch.setattr(supa, "welcomed_ids", lambda: {"b1"})
     monkeypatch.setattr(supa, "download_db", lambda path: (_ for _ in ()).throw(AssertionError("should not download")))
     assert cli.main(["cloud"]) == 0
+
+
+def test_resend_request_names_bidro(monkeypatch):
+    seen = {}
+    class R:
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self): return b'{"id": "x"}'
+    def fake(req, timeout=0):
+        seen["ua"] = req.get_header("User-agent")
+        return R()
+    monkeypatch.setenv("RESEND_API_KEY", "k")
+    monkeypatch.setattr(emailer.urllib.request, "urlopen", fake)
+    emailer.resend_send("a@b.c", "s", "<p>h</p>", "t", "https://bidro.ca/u/x")
+    assert seen["ua"].startswith("Bidro/")

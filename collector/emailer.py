@@ -464,7 +464,9 @@ def resend_send(to, subject, html_body, text_body, list_unsubscribe, scheduled_a
     if scheduled_at:  # Resend holds it until then; it can be cancelled in the Resend dashboard
         payload["scheduled_at"] = scheduled_at
     req = urllib.request.Request("https://api.resend.com/emails", data=json.dumps(payload).encode(),
-                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"})
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                                          # Resend's firewall refuses the default Python user agent (error 1010)
+                                          "User-Agent": "Bidro/0.1 (hello@bidro.ca)"})
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read())
 
