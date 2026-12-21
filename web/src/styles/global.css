@@ -123,3 +123,20 @@ input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-
 .foot .wrap { display: grid; grid-template-columns: 1fr auto; gap: 24px; }
 .foot a { color: var(--ink); }
 @media (max-width: 700px) { .foot .wrap { grid-template-columns: 1fr; } }
+
+/* Privacy and terms */
+.legal h2 { font-size: 28px; margin: 36px 0 8px; }
+.legal p { max-width: 46em; }
+
+/* Ad landing page */
+.live { font: 800 clamp(26px, 3.4vw, 40px)/1.1 var(--head); text-transform: uppercase; margin: 26px 0 0; }
+.live b { color: var(--red); }
+.live-on { margin: 8px 0 0; }
+.points { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 48px; border-top: 4px solid var(--ink); }
+.points li { padding: 20px 0; border-bottom: 1px solid var(--line); }
+.points b { display: block; font: 700 22px/1.1 var(--head); text-transform: uppercase; margin-bottom: 6px; }
+@media (max-width: 800px) { .points { grid-template-columns: 1fr; } }
+table.open { width: 100%; max-width: 760px; border-collapse: collapse; margin-top: 28px; border-top: 4px solid var(--ink); }
+table.open th, table.open td { text-align: left; padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); }
+table.open th { font: 700 14px var(--body); color: var(--grey); }
+table.open td.n { font: 800 22px var(--head); color: var(--red); width: 120px; }

@@ -323,6 +323,8 @@ def cmd_nightly(args):
         step("answers down", lambda: supa.pull_responses(con))
 
     step("welcomes", lambda: do_welcomes(con, date.today(), online, tsrc))
+    if online:
+        step("site numbers", lambda: _push_stats(con, date.today()))
 
     def match():
         for b in con.execute("select id, business_name from businesses where status='active'").fetchall():
@@ -411,6 +413,59 @@ def do_welcomes(con, today, online, tsrc):
             sent += 1
     print(f"Welcome emails sent: {sent} of {len(todo)}.")
     return sent
+
+
+def _push_stats(con, today):
+    from . import supa
+    stats = matcher.open_counts(con, today)
+    supa.put_stat("open_by_trade", stats)
+    return stats
+
+
+def cmd_stats_push(args):
+    con = db.connect(DB_PATH)
+    stats = _push_stats(con, date.today())
+    print(f"Open tenders shown on the site: {stats['total']} in total.")
+    return 0
+
+
+def numbers_report(data, today):
+    """The weekly numbers as plain text: sign-ups by week and by source, referrals, emails, answers."""
+    from collections import Counter
+    biz, sends, answers = data["businesses"], data["sends"], data["answers"]
+    monday = lambda d: d - timedelta(days=d.weekday())
+    week = Counter(monday(date.fromisoformat(b["created_at"][:10])) for b in biz)
+    lines = ["SIGN-UPS BY WEEK (week starting Monday)"]
+    for i in range(7, -1, -1):
+        w = monday(today) - timedelta(weeks=i)
+        lines.append(f"  {w}  {week.get(w, 0)}")
+    def where(b):
+        if b.get("referred_by"):
+            return "referral"
+        return " / ".join(x for x in (b.get("source"), b.get("medium"), b.get("campaign")) if x) or "unknown (before tracking)"
+    lines += ["", "WHERE SIGN-UPS CAME FROM (all time)"]
+    lines += [f"  {n:4}  {k}" for k, n in Counter(where(b) for b in biz).most_common()]
+    refs = Counter(b["referred_by"] for b in biz if b.get("referred_by"))
+    lines += ["", f"REFERRALS: {sum(refs.values())} sign-ups from {len(refs)} customers' links"]
+    lines += [f"  {n:4}  from link {k}" for k, n in refs.most_common(10)]
+    status = Counter(b["status"] for b in biz)
+    lines += ["", f"CUSTOMERS: {status.get('active', 0)} active, {status.get('paused', 0)} paused, "
+                  f"{status.get('unsubscribed', 0)} unsubscribed"]
+    sent = Counter(x["kind"] for x in sends if x["status"] == "sent")
+    failed = sum(1 for x in sends if x["status"] in ("failed", "bounced", "complained"))
+    lines += [f"EMAILS SENT: {sent.get('welcome', 0)} welcome, {sent.get('alert', 0)} alerts, {failed} failed or bounced"]
+    ans = Counter(a["response"] for a in answers)
+    lines += [f"BUTTON ANSWERS: {ans.get('wants_help', 0)} want bid help, {ans.get('not_for_me', 0)} not for me"]
+    return "\n".join(lines)
+
+
+def cmd_numbers(args):
+    from . import supa
+    if not supa.configured():
+        print("Supabase settings are missing.")
+        return 1
+    print(numbers_report(supa.numbers_data(), date.today()))
+    return 0
 
 
 def cmd_welcome(args):
@@ -514,6 +569,8 @@ def main(argv=None):
     cl = sub.add_parser("cloud")
     cl.add_argument("--task", choices=["auto", "welcome", "alerts"], default="auto")
     sub.add_parser("db-push")
+    sub.add_parser("stats-push")
+    sub.add_parser("numbers")
     sub.add_parser("db-pull")
     pa = sub.add_parser("past")
     pa.add_argument("ref")
@@ -526,7 +583,7 @@ def main(argv=None):
         "email-preview": cmd_email_preview, "send-test": cmd_send_test,
         "award-columns": cmd_award_columns, "awards": cmd_awards, "past": cmd_past,
         "nightly": cmd_nightly, "welcome": cmd_welcome, "cloud": cmd_cloud,
-        "db-push": cmd_db_push, "db-pull": cmd_db_pull,
+        "db-push": cmd_db_push, "db-pull": cmd_db_pull, "stats-push": cmd_stats_push, "numbers": cmd_numbers,
     }[args.cmd]
     if getattr(args, "online_db", False):
         from . import supa

@@ -16,6 +16,7 @@ const contact = address ? s.contact.replace(/\[[^\]]+\]/, address) : s.contact;
         <input type="hidden" name="page_lang" value={lang} />
         <input type="hidden" name="next" value={ROUTES.thanks[lang]} />
         <input type="hidden" name="consent_wording" value={s.consent} />
+        <input type="hidden" name="attr" id="attr" value="" />
         <div style="position:absolute;left:-5000px" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" /></div>
         <div class="field"><label for="biz">{s.biz}</label><input id="biz" name="business_name" type="text" required maxlength="120" autocomplete="organization" /></div>
         <div class="field"><label for="name">{s.name}</label><input id="name" name="contact_name" type="text" required maxlength="80" autocomplete="name" /></div>
@@ -44,6 +45,7 @@ const contact = address ? s.contact.replace(/\[[^\]]+\]/, address) : s.contact;
   <script define:vars={{ msg: s.errPick }}>
     document.getElementById("signup").addEventListener("submit", (e) => {
       const f = e.target;
+      try { document.getElementById("attr").value = localStorage.getItem("bidro_src") || ""; } catch (x) {}
       const pickedTrade = f.querySelector('input[name="trades"]:checked');
       const pickedProv = f.querySelector('input[name="provinces"]:checked');
       if (!f.checkValidity() || !pickedTrade || !pickedProv) {

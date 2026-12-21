@@ -85,6 +85,10 @@ def connect(path):
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    cols = {r[1] for r in con.execute("pragma table_info(businesses)")}
+    if "referral_code" not in cols:  # added 2026-12-20 for referral links
+        con.execute("alter table businesses add column referral_code text")
+        con.commit()
     return con
 
 

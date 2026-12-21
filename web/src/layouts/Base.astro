@@ -44,10 +44,37 @@ const r = (key, l = lang) => ROUTES[key][l];
           <p>{t.credit}</p>
         </div>
         <div>
-          <p><a href={r("privacy")}>{t.privacyLink}</a> · hello@bidro.ca</p>
+          <p><a href={r("privacy")}>{t.privacyLink}</a> · <a href={r("terms")}>{t.termsLink}</a> · hello@bidro.ca</p>
           <p>© {new Date().getFullYear()} Bidro</p>
         </div>
       </div>
     </footer>
+    <script is:inline>
+      // Remember for 30 days which ad, referral link or site brought this visitor (local storage, no cookie).
+      // Sent to Bidro only with a signup. See the privacy page.
+      (function () {
+        try {
+          var K = "bidro_src", q = new URLSearchParams(location.search), now = Date.now();
+          var cur = JSON.parse(localStorage.getItem(K) || "null");
+          if (cur && now - cur.t > 30 * 864e5) cur = null;
+          var ext = document.referrer && document.referrer.indexOf(location.origin) !== 0 ? document.referrer : "";
+          var paid = q.get("gclid") ? "google" : q.get("fbclid") ? "facebook" : q.get("msclkid") ? "bing" : "";
+          var tagged = q.get("utm_source") || paid || q.get("ref");
+          if (tagged || !cur) {
+            var host = ext ? new URL(ext).hostname.replace(/^www\./, "") : "";
+            cur = {
+              t: now,
+              source: q.get("utm_source") || paid || (q.get("ref") ? "referral" : host || "direct"),
+              medium: q.get("utm_medium") || (paid ? "cpc" : q.get("ref") ? "referral" : ext ? "website" : ""),
+              campaign: q.get("utm_campaign") || "",
+              ref: q.get("ref") || (cur && cur.ref) || "",
+              landing: location.pathname + (q.get("trade") ? "?trade=" + q.get("trade") : ""),
+              referrer: ext.slice(0, 300)
+            };
+            localStorage.setItem(K, JSON.stringify(cur));
+          }
+        } catch (e) {}
+      })();
+    </script>
   </body>
 </html>

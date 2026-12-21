@@ -201,3 +201,23 @@ def run_for_business(con, business_id, today=None, save=True):
     if save:
         con.commit()
     return out, max(0, len(picked) - MAX_PER_EMAIL)
+
+
+def open_counts(con, today):
+    """Open tenders per trade that a new signup could still bid on: the numbers the website shows.
+    Returns {"total": n, "trades": {code: {"all": n, "on": n}}} where "on" counts Ontario or Canada-wide."""
+    trades = load_trades()
+    out, seen = {}, set()
+    for row in con.execute("select * from tenders where status='open'"):
+        t = tender_from_row(row)
+        if hard_filter(t, {}, today):
+            continue
+        regions = t.get("regions") or []
+        for code, trade in trades.items():
+            if score_for_trade(t, trade)[0] >= SEND_LINE:
+                c = out.setdefault(code, {"all": 0, "on": 0})
+                c["all"] += 1
+                if not regions or "ON" in regions or "CA" in regions:
+                    c["on"] += 1
+                seen.add(t["id"] if "id" in t else row["id"])
+    return {"total": len(seen), "trades": out, "as_of": today.isoformat()}

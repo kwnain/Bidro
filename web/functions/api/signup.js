@@ -20,8 +20,15 @@ export async function onRequestPost({ request, env }) {
     return redirect(back + "?error=1", request.url);
   }
   const max = parseInt(String(f.get("max_dollars") || ""), 10);
+  let attr = {};
   try {
-    await sb(env, "rpc/create_signup", {
+    const a = JSON.parse(String(f.get("attr") || "{}"));
+    for (const k of ["source", "medium", "campaign", "ref", "landing", "referrer"]) {
+      if (typeof a[k] === "string" && a[k]) attr[k] = a[k].slice(0, 300);
+    }
+  } catch (e) { attr = {}; }
+  try {
+    await sb(env, "rpc/create_signup_v2", {
       method: "POST",
       body: JSON.stringify({
         p_business_name: biz, p_contact_name: name, p_email: email,
@@ -30,6 +37,7 @@ export async function onRequestPost({ request, env }) {
         p_wording: String(f.get("consent_wording") || "").slice(0, 600),
         p_form_version: String(f.get("form_version") || ""), p_page_url: request.headers.get("Referer") || "",
         p_ip: request.headers.get("CF-Connecting-IP") || null, p_user_agent: request.headers.get("User-Agent") || "",
+        p_attr: attr,
       }),
     });
   } catch (e) {

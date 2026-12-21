@@ -1,0 +1,91 @@
+---
+import Base from "../layouts/Base.astro";
+import { T, TRADES, ROUTES } from "../i18n.js";
+const { lang } = Astro.props;
+const t = T[lang]; const j = t.jobs; const s = t.home.sample;
+const i = lang === "fr" ? 2 : 1;
+const names = Object.fromEntries(TRADES.map((tr) => [tr[0], tr[i]]));
+---
+<Base lang={lang} page="jobs" title={j.title} desc={j.desc}>
+  <section class="hero">
+    <div class="wrap grid">
+      <div>
+        <p class="eyebrow">{j.eyebrow}</p>
+        <h1>{j.h1}</h1>
+        <p class="live" id="live" hidden></p>
+        <p class="live-on muted" id="live-on" hidden></p>
+        <p class="lede">{j.sub}</p>
+        <div class="cta">
+          <a class="btn red" href={ROUTES.signup[lang]}>{j.cta}</a>
+          <span class="muted small">{j.under}</span>
+        </div>
+      </div>
+      <aside class="notice" aria-label={s.label}>
+        <div class="tab"><span>{j.sampleTitle}</span><b>6:00</b></div>
+        <div class="body">
+          <div class="buyer">{s.buyer}</div>
+          <div class="title">{s.title}</div>
+          <div class="meta">{s.closes}</div>
+          <p>{s.check}</p>
+          <p>{s.past}</p>
+          <div class="btns">
+            <span class="btn sm">{s.b1}</span>
+            <span class="btn red sm">{s.b2}</span>
+            <span class="btn sm">{s.b3}</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <h2>{j.pointsTitle}</h2>
+      <ul class="points">{j.points.map(([b, p]) => <li><b>{b}</b>{p}</li>)}</ul>
+    </div>
+  </section>
+  <section class="tint" id="table-wrap" hidden>
+    <div class="wrap">
+      <h2>{j.tableTitle}</h2>
+      <table class="open">
+        <thead><tr><th>{j.colTrade}</th><th>{j.colAll}</th><th>{j.colOn}</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="muted small">{j.tableNote}</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap split">
+      <h2>{j.bottom}</h2>
+      <div><p style="margin-top:0"><a class="btn" href={ROUTES.signup[lang]}>{j.cta}</a></p>
+        <p class="muted small">{j.under}</p></div>
+    </div>
+  </section>
+  <script define:vars={{ j, names, lang }}>
+    const fmt = (str, v) => str.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+    const lower = (x) => x.charAt(0).toLowerCase() + x.slice(1);
+    fetch("/api/stats").then((r) => (r.ok ? r.json() : null)).then((st) => {
+      if (!st || !st.trades) return;
+      const want = new URLSearchParams(location.search).get("trade");
+      const pick = want && st.trades[want] && st.trades[want].all > 0 ? st.trades[want] : null;
+      const live = document.getElementById("live");
+      live.innerHTML = pick
+        ? fmt(j.liveTrade, { n: "<b>" + pick.all + "</b>", trade: lower(names[want]) })
+        : fmt(j.liveAll, { n: "<b>" + st.total + "</b>" });
+      live.hidden = false;
+      if (pick && pick.on !== pick.all) {
+        const on = document.getElementById("live-on");
+        on.textContent = fmt(j.liveOn, { n: pick.on }); on.hidden = false;
+      }
+      const rows = Object.entries(st.trades).filter(([c, v]) => v.all > 0 && names[c]).sort((a, b) => b[1].all - a[1].all);
+      const tb = document.getElementById("rows");
+      for (const [c, v] of rows) {
+        const tr = document.createElement("tr");
+        const a = document.createElement("td"); a.textContent = names[c];
+        const b = document.createElement("td"); b.className = "n"; b.textContent = v.all;
+        const d = document.createElement("td"); d.className = "n"; d.textContent = v.on;
+        tr.append(a, b, d); tb.append(tr);
+      }
+      if (rows.length) document.getElementById("table-wrap").hidden = false;
+    }).catch(() => {});
+  </script>
+</Base>

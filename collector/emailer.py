@@ -56,6 +56,8 @@ TEXT = {
         "unsub": "Unsubscribe",
         "why": "You get this because you signed up at bidro.ca.",
         "credit": "Contains information licensed under the Open Government Licence - Canada.",
+        "ref_head": "Know another contractor who'd want these?",
+        "ref_body": "Send them your link. It's free for them too:",
         "date_fmt": "%b %-d",
         "all_canada": "Canada",
         "w_subject": "Welcome to Bidro: {n} open tenders for {biz}",
@@ -107,6 +109,8 @@ TEXT = {
         "unsub": "Se désabonner",
         "why": "Vous recevez ce courriel parce que vous vous êtes inscrit sur bidro.ca.",
         "credit": "Contient des renseignements autorisés sous la Licence du gouvernement ouvert - Canada.",
+        "ref_head": "Vous connaissez un autre entrepreneur que ça intéresserait?",
+        "ref_body": "Envoyez-lui votre lien. C'est gratuit pour lui aussi :",
         "date_fmt": "%Y-%m-%d",
         "all_canada": "Canada",
         "w_subject": "Bienvenue chez Bidro : {n} appels d'offres ouverts pour {biz}",
@@ -339,6 +343,12 @@ def build_alert(business, prefs, matches, lang="en", site_url="http://localhost:
             f'<div style="font:700 17px Arial,Helvetica,sans-serif;color:{INK}">{s["call_head"]}</div>'
             f'<div style="font:14px/1.5 Arial,Helvetica,sans-serif;color:{INK};margin-top:6px">{s["call_body"]} {book_link}</div>'
             f'</td></tr></table></td></tr>')
+    code = business.get("referral_code") if hasattr(business, "get") else None
+    ref_link = f'{site_url}/{"fr" if lang == "fr" else ""}?ref={code}' if code else ""
+    refer = (f'<tr><td style="padding:0 28px 22px;font:14px/1.5 Arial,Helvetica,sans-serif;color:{INK}">'
+             f'<b>{html.escape(s["ref_head"])}</b> {html.escape(s["ref_body"])} '
+             f'<a href="{html.escape(ref_link)}" style="color:{RED};font-weight:700">{html.escape(ref_link.split("://")[-1])}</a>'
+             f'</td></tr>') if code else ""
     footer = (f'<tr><td style="padding:18px 28px 26px;border-top:1px solid {LINE};font:12px/1.6 Arial,Helvetica,sans-serif;color:{GREY}">'
               f'{s["why"]} <a href="{html.escape(change)}" style="color:{GREY}">{s["change"]}</a> · '
               f'<a href="{html.escape(unsub)}" style="color:{GREY}">{s["unsub"]}</a><br>'
@@ -356,9 +366,10 @@ def build_alert(business, prefs, matches, lang="en", site_url="http://localhost:
             f'<span style="display:none;max-height:0;overflow:hidden">{html.escape(preview)}</span>'
             f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{BG}"><tr><td align="center" style="padding:24px 12px">'
             f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:620px;background:#ffffff;border-top:6px solid {RED}">'
-            + header + "".join(parts_html) + call + footer
+            + header + "".join(parts_html) + call + refer + footer
             + '</table></td></tr></table></body></html>')
     parts_text += [s["call_head"], s["call_body"] + (f" {booking_url}" if booking_url else ""),
+                   *([f'{s["ref_head"]} {s["ref_body"]} {ref_link}'] if code else []),
                    f'{s["change"]}: {change}', f'{s["unsub"]}: {unsub}',
                    f'Bidro, {mailing_address or "[mailing address]"}. {s["why"]}', s["fine"], s["credit"]]
     return {"subject": subject, "preview": preview, "html": body, "text": "\n".join(parts_text),

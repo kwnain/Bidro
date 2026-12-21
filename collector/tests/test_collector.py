@@ -387,3 +387,31 @@ def test_resend_request_names_bidro(monkeypatch):
     monkeypatch.setattr(emailer.urllib.request, "urlopen", fake)
     emailer.resend_send("a@b.c", "s", "<p>h</p>", "t", "https://bidro.ca/u/x")
     assert seen["ua"].startswith("Bidro/")
+
+
+def test_email_has_referral_link_when_code_known():
+    b = {"business_name": "ABC", "unsubscribe_token": "u1", "referral_code": "abc12345"}
+    e = emailer.build_alert(b, {"trades": ["roofing"], "provinces": ["ON"]}, [], "en", site_url="https://bidro.ca",
+                            kind="welcome")
+    assert "https://bidro.ca/?ref=abc12345" in e["text"] and "bidro.ca/?ref=abc12345" in e["html"]
+    f = emailer.build_alert(b, {"trades": ["roofing"], "provinces": ["QC"]}, [], "fr", site_url="https://bidro.ca",
+                            kind="welcome")
+    assert "https://bidro.ca/fr?ref=abc12345" in f["text"]
+    none = emailer.build_alert({"business_name": "ABC", "unsubscribe_token": "u1"}, {"trades": ["roofing"], "provinces": ["ON"]},
+                               [], "en", kind="welcome")
+    assert "?ref=" not in none["text"]
+
+
+def test_numbers_report_counts_sources_and_referrals():
+    data = {"businesses": [
+        {"status": "active", "created_at": "2026-12-21T10:00:00Z", "source": "google", "medium": "cpc", "campaign": "ottawa-gc",
+         "referral_code": "a1", "referred_by": None},
+        {"status": "active", "created_at": "2026-12-22T10:00:00Z", "source": "referral", "medium": None, "campaign": None,
+         "referral_code": "b2", "referred_by": "a1"},
+        {"status": "unsubscribed", "created_at": "2026-12-01T10:00:00Z", "source": None, "medium": None, "campaign": None,
+         "referral_code": "c3", "referred_by": None}],
+        "sends": [{"kind": "welcome", "status": "sent"}, {"kind": "alert", "status": "failed"}],
+        "answers": [{"response": "wants_help"}]}
+    r = cli.numbers_report(data, date(2026, 12, 23))
+    assert "2026-12-21  2" in r and "google / cpc / ottawa-gc" in r and "REFERRALS: 1 sign-ups" in r
+    assert "1 welcome" in r and "1 failed" in r and "1 want bid help" in r and "1 unsubscribed" in r

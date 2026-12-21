@@ -58,17 +58,17 @@ def push_sources(sources):
 
 def pull_businesses(con):
     """Copy signups and their settings from Supabase into the local file. Returns how many are active."""
-    biz = _req("GET", "businesses", params={"select": "id,business_name,contact_name,email,language,status,unsubscribe_token,created_at"})
+    biz = _req("GET", "businesses", params={"select": "id,business_name,contact_name,email,language,status,unsubscribe_token,created_at,referral_code"})
     prefs = {p["business_id"]: p for p in _req("GET", "preferences", params={"select": "*"})}
     for b in biz:
         con.execute(
-            """insert into businesses (id, business_name, contact_name, email, language, status, unsubscribe_token, created_at)
-               values (?,?,?,?,?,?,?,?)
+            """insert into businesses (id, business_name, contact_name, email, language, status, unsubscribe_token, created_at,
+                 referral_code) values (?,?,?,?,?,?,?,?,?)
                on conflict(id) do update set business_name=excluded.business_name, contact_name=excluded.contact_name,
                  email=excluded.email, language=excluded.language, status=excluded.status,
-                 unsubscribe_token=excluded.unsubscribe_token""",
+                 unsubscribe_token=excluded.unsubscribe_token, referral_code=excluded.referral_code""",
             (b["id"], b["business_name"], b["contact_name"], b["email"], b["language"], b["status"],
-             b["unsubscribe_token"], b["created_at"]))
+             b["unsubscribe_token"], b["created_at"], b.get("referral_code")))
         p = prefs.get(b["id"]) or {}
         con.execute(
             """insert into preferences (business_id, trades, provinces, include_keywords, skip_keywords,
@@ -203,3 +203,19 @@ def alerts_ran_since(utc_iso):
     rows = _req("GET", "collector_runs", params={"select": "id", "started_at": f"gte.{utc_iso}",
                                                  "status": "in.(ok,partial)", "limit": "1"})
     return bool(rows)
+
+
+def put_stat(key, value):
+    """Save one number set for the website (see site_stats in 0003_tracking.sql)."""
+    _req("POST", "site_stats", body=[{"key": key, "value": value, "updated_at": db.now()}],
+         params={"on_conflict": "key"}, prefer="resolution=merge-duplicates")
+
+
+def numbers_data():
+    """Everything the weekly numbers report needs, read-only."""
+    return {
+        "businesses": _req("GET", "businesses", params={
+            "select": "id,status,created_at,source,medium,campaign,referral_code,referred_by"}),
+        "sends": _req("GET", "sends", params={"select": "kind,status,send_date,match_count"}),
+        "answers": _req("GET", "matches", params={"select": "response,responded_at", "response": "neq.none"}),
+    }
