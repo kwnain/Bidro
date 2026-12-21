@@ -68,6 +68,8 @@ Also before strangers (not friends): real privacy/terms text and a Quebec French
 - First real welcome email sent 2026-12-20 by GitHub run #3 (run #2 sat queued; cancelled).
 - Next: Mohammed checks the welcome email (inbox or spam). Lawyer look at privacy/terms before big ad spend. French proofread. Settings page for "Change what I get" (now opens an email). Then a small Google Search ad test (Mohammed sets the budget and card).
 
+- Site and email review done 2026-12-20: docs/site-review.md. First fixes: false Quebec claim, empty trade/province picker, fake "5 bidders" in the sample, no person behind the site.
+
 ## Not built yet
 - Direct links for CanadaBuys' own notices: 520 of 952 open tenders have no link in the government file, so the email links to the CanadaBuys home page
 - Bid help page booking link and quote tracker (phase 7)
