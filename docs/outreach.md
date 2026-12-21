@@ -1,5 +1,7 @@
 # Finding the first customers: Ottawa (started 2026-12-20)
 
+Not in use: on 2026-12-20 Mohammed chose ads and referrals instead of calling (see DECISIONS.md). Kept for reference.
+
 Who: small Ottawa general contractors and electricians that do commercial work but don't seem to bid
 on government jobs yet. Why these two trades: right now there are 29 open federal general-contracting
 tenders and 11 electrical ones (16 and 5 in Ontario or open to all of Canada). Most other single trades
