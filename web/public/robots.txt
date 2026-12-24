@@ -1,0 +1,8 @@
+# Everyone is welcome to read Bidro, search engines and AI assistants included.
+# The paths below are email buttons and form endpoints, not pages.
+User-agent: *
+Disallow: /a/
+Disallow: /u/
+Disallow: /api/signup
+
+Sitemap: https://bidro.ca/sitemap.xml

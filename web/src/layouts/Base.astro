@@ -7,9 +7,21 @@ import "@fontsource/ibm-plex-sans/700.css";
 import "../styles/global.css";
 import { T, ROUTES } from "../i18n.js";
 
-const { lang = "en", page = "home", title, desc } = Astro.props;
+const { lang = "en", page = "home", title, desc, noindex = false, schema = [] } = Astro.props;
 const t = T[lang];
 const r = (key, l = lang) => ROUTES[key][l];
+const SITE = "https://bidro.ca";
+const url = SITE + r(page);
+const hidden = noindex || ["thanks", "unsub", "noted"].includes(page);
+const image = `${SITE}/og-${lang}.png`;
+// Facts about Bidro for search engines and AI assistants. Keep them true: they get repeated.
+const org = {
+  "@type": "Organization", "@id": SITE + "/#org", name: "Bidro", url: SITE + "/", logo: SITE + "/favicon.svg",
+  description: T.en.home.desc, email: "hello@bidro.ca", areaServed: { "@type": "Country", name: "Canada" },
+  founder: { "@type": "Person", name: "Mohammed" },
+};
+const site = { "@type": "WebSite", "@id": SITE + "/#site", name: "Bidro", url: SITE + "/", inLanguage: ["en-CA", "fr-CA"], publisher: { "@id": SITE + "/#org" } };
+const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": [org, site, ...schema] }).replace(/</g, "\\u003c");
 ---
 <!DOCTYPE html>
 <html lang={lang === "fr" ? "fr-CA" : "en-CA"}>
@@ -19,8 +31,25 @@ const r = (key, l = lang) => ROUTES[key][l];
     <title>{title}</title>
     {desc && <meta name="description" content={desc} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="alternate" hreflang="en-CA" href={"https://bidro.ca" + r(page, "en")} />
-    <link rel="alternate" hreflang="fr-CA" href={"https://bidro.ca" + r(page, "fr")} />
+    {hidden ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={url} />
+        <link rel="alternate" hreflang="en-CA" href={SITE + r(page, "en")} />
+        <link rel="alternate" hreflang="fr-CA" href={SITE + r(page, "fr")} />
+        <link rel="alternate" hreflang="x-default" href={SITE + r(page, "en")} />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="Bidro" />
+        <meta property="og:title" content={title} />
+        {desc && <meta property="og:description" content={desc} />}
+        <meta property="og:url" content={url} />
+        <meta property="og:locale" content={lang === "fr" ? "fr_CA" : "en_CA"} />
+        <meta property="og:image" content={image} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <script is:inline type="application/ld+json" set:html={ld} />
+      </>
+    )}
   </head>
   <body>
     <a class="skip" href="#main">{lang === "fr" ? "Aller au contenu" : "Skip to content"}</a>
@@ -44,7 +73,7 @@ const r = (key, l = lang) => ROUTES[key][l];
           <p>{t.credit}</p>
         </div>
         <div>
-          <p><a href={r("privacy")}>{t.privacyLink}</a> · <a href={r("terms")}>{t.termsLink}</a> · hello@bidro.ca</p>
+          <p><a href={r("privacy")}>{t.privacyLink}</a> · <a href={r("terms")}>{t.termsLink}</a> · <Fragment set:html="<!--email_off-->hello@bidro.ca<!--/email_off-->" /></p>
           <p>© {new Date().getFullYear()} Bidro</p>
         </div>
       </div>

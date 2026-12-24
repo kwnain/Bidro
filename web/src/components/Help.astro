@@ -3,9 +3,11 @@ import Base from "../layouts/Base.astro";
 import { T } from "../i18n.js";
 const { lang } = Astro.props;
 const h = T[lang].help;
+const schema = [{ "@type": "Service", name: h.h1, description: h.desc, serviceType: "Bid preparation",
+  provider: { "@id": "https://bidro.ca/#org" }, areaServed: { "@type": "Country", name: "Canada" } }];
 const booking = import.meta.env.PUBLIC_BOOKING_URL || "mailto:hello@bidro.ca";
 ---
-<Base lang={lang} page="help" title={h.title}>
+<Base lang={lang} page="help" title={h.title} desc={h.desc} schema={schema}>
   <section>
     <div class="wrap">
       <h1>{h.h1}</h1>

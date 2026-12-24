@@ -3,8 +3,10 @@ import Base from "../layouts/Base.astro";
 import { T } from "../i18n.js";
 const { lang } = Astro.props;
 const f = T[lang].faq;
+const schema = [{ "@type": "FAQPage", inLanguage: lang === "fr" ? "fr-CA" : "en-CA",
+  mainEntity: f.items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
 ---
-<Base lang={lang} page="faq" title={f.title}>
+<Base lang={lang} page="faq" title={f.title} desc={f.desc} schema={schema}>
   <section>
     <div class="wrap" style="max-width:860px">
       <h1>{f.h1}</h1>

@@ -7,7 +7,7 @@ const i = lang === "fr" ? 2 : 1;
 const address = import.meta.env.PUBLIC_MAILING_ADDRESS;
 const contact = address ? s.contact.replace(/\[[^\]]+\]/, address) : s.contact;
 ---
-<Base lang={lang} page="signup" title={s.title}>
+<Base lang={lang} page="signup" title={s.title} desc={s.desc}>
   <section>
     <div class="wrap">
       <h1>{s.h1}</h1>

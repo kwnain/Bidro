@@ -4,7 +4,7 @@ import { T, ROUTES } from "../i18n.js";
 const { lang } = Astro.props;
 const t = T[lang]; const h = t.how;
 ---
-<Base lang={lang} page="how" title={h.title}>
+<Base lang={lang} page="how" title={h.title} desc={h.desc}>
   <section>
     <div class="wrap">
       <h1>{h.h1}</h1>

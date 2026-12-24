@@ -3,8 +3,11 @@ import Base from "../layouts/Base.astro";
 import { T, ROUTES } from "../i18n.js";
 const { lang } = Astro.props;
 const t = T[lang]; const h = t.home; const s = h.sample;
+const schema = [{ "@type": "Service", name: "Bidro", description: h.desc, serviceType: "Tender alerts",
+  provider: { "@id": "https://bidro.ca/#org" }, areaServed: { "@type": "Country", name: "Canada" },
+  offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" } }];
 ---
-<Base lang={lang} page="home" title={h.title} desc={h.desc}>
+<Base lang={lang} page="home" title={h.title} desc={h.desc} schema={schema}>
   <section class="hero">
     <div class="wrap grid">
       <div>

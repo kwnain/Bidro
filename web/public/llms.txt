@@ -1,0 +1,28 @@
+# Bidro
+
+> Free email alerts that match small Canadian contractors with open federal government tenders, every Monday and Thursday by 6 a.m.
+
+Bidro reads the tenders on CanadaBuys, the Government of Canada's official tender site, and emails each business the ones that fit its trades and provinces. When similar past contracts are published, the match shows the price range they went for. The alerts are free. Bidro earns money from bid help, quoted per project. Bidro is independent and is not part of any government.
+
+## Pages
+
+- [Home](https://bidro.ca/): What Bidro does and a sample match.
+- [Government jobs for contractors](https://bidro.ca/government-jobs): How many federal tenders are open now, by trade.
+- [How it works](https://bidro.ca/how-it-works): From sign-up to the bid closing, step by step.
+- [Bid help](https://bidro.ca/bid-help): What is included in paid bid preparation, how it is priced, and who runs Bidro.
+- [Questions](https://bidro.ca/questions): What a public tender is, where federal tenders are posted, and why the alerts are free.
+- [Sign up](https://bidro.ca/sign-up): Free, no card needed.
+
+## French
+
+- [Accueil](https://bidro.ca/fr): Bidro en français.
+- [Contrats publics](https://bidro.ca/fr/contrats-publics): Appels d'offres fédéraux ouverts, par métier.
+- [Questions](https://bidro.ca/fr/questions): Questions sur les appels d'offres publics.
+
+## Facts
+
+- Coverage today: federal tenders only. Provinces and cities are not covered yet.
+- Price: alerts are free; bid help is a fixed quote per bid.
+- Languages: English and French.
+- Based in Toronto, Ontario, and run by Mohammed, a bid and project coordinator.
+- Contact: hello@bidro.ca

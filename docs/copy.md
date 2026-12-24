@@ -6,7 +6,7 @@ Final wording for the website and emails, in English and French, for Claude Code
 
 **Promises this copy keeps honest:**
 
-- It never claims coverage Bidro doesn't have. At launch that is federal tenders and Quebec, with more provinces added as permissions come in.
+- It never claims coverage Bidro doesn't have. At launch that is federal tenders only (Quebec's SEAO is still off), with more provinces added as permissions come in.
 - It never promises wins, only complete, on-time bids.
 - The customer always sets their own price and submits the bid.
 - The French needs one read by a fluent Quebec French speaker before launch.
@@ -45,7 +45,7 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 
 **Bid help button:** See how bid help works
 
-**Coverage line:** We watch federal and Quebec public tenders today, and add provinces and cities as their sites allow it.
+**Coverage line:** We watch federal public tenders today, and add provinces and cities as their sites allow it.
 
 **Footer line:** Bidro is an independent service. We aren't part of any government or tender site. Every match links to the official posting.
 
@@ -77,7 +77,7 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 
 **Bouton :** Voir comment fonctionne l'aide aux soumissions
 
-**Ligne de couverture :** Nous suivons aujourd'hui les appels d'offres fédéraux et québécois, et nous ajoutons des provinces et des villes au fur et à mesure que leurs sites le permettent.
+**Ligne de couverture :** Nous suivons aujourd'hui les appels d'offres fédéraux, et nous ajoutons des provinces et des villes au fur et à mesure que leurs sites le permettent.
 
 **Pied de page :** Bidro est un service indépendant, sans lien avec un gouvernement ou un site d'appels d'offres. Chaque résultat renvoie à l'avis officiel.
 
@@ -122,7 +122,7 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 **Title:** How Bidro works
 
 1. **Sign up free.** Tell us your trades, the areas you work in and the size of job you want.
-2. **We read the tender sites the night before.** Every Sunday and Wednesday evening we check the public sites we cover and pick out what fits you.
+2. **We read the tender site before you're up.** Early every Monday and Thursday we check the public tenders we cover and pick out what fits you.
 3. **Your matches arrive by 6 a.m.** Monday and Thursday, only when something new fits. Jobs closing soon or with a new addendum come first.
 4. **Each match tells you what matters.** What the buyer wants, any must-haves like a site meeting or bond, and what similar jobs sold for.
 5. **Open the official posting** to read the full documents and register with the buyer.
@@ -137,7 +137,7 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 **Titre :** Comment fonctionne Bidro
 
 1. **Inscrivez-vous gratuitement.** Indiquez vos métiers, vos régions et la taille des contrats qui vous intéressent.
-2. **Nous lisons les sites d'appels d'offres la veille.** Chaque dimanche et mercredi soir, nous vérifions les sites publics que nous couvrons et retenons ce qui vous convient.
+2. **Nous lisons le site d'appels d'offres avant votre réveil.** Tôt chaque lundi et jeudi, nous vérifions les appels d'offres publics que nous couvrons et retenons ce qui vous convient.
 3. **Vos appels d'offres arrivent avant 6 h.** Le lundi et le jeudi, seulement quand il y a du nouveau pour vous. Ceux qui ferment bientôt ou qui ont un nouvel addenda passent en premier.
 4. **Chaque appel d'offres indique l'essentiel.** Ce que l'acheteur demande, les exigences obligatoires comme une visite des lieux ou un cautionnement, et le prix de contrats semblables.
 5. **Ouvrez l'avis officiel** pour lire les documents complets et vous inscrire auprès de l'acheteur.
@@ -225,11 +225,11 @@ Neither version names Cycom or any client.
 
 **Do you price the job for me?** No. You know your costs and your margins. We handle everything else in the bid.
 
-**Which tender sites do you watch?** Federal tenders and Quebec today. We add provinces and cities as their sites allow us to. The list is on this page and kept up to date.
+**Which tender sites do you watch?** Federal tenders today, from CanadaBuys, the Government of Canada's official tender site. We add provinces and cities as their sites allow us to.
 
 **Do I still need to register with the buyer?** Yes. Most buyers need you to register on their own site to download documents and submit. Every match links to the official posting.
 
-**Can I get matches in French?** Yes. Pick French when you sign up, or change it in My account.
+**Can I get matches in French?** Yes. Pick French when you sign up, or email hello@bidro.ca to switch.
 
 **How do I stop the emails?** Click unsubscribe at the bottom of any email. It works in one click.
 
@@ -241,11 +241,11 @@ Neither version names Cycom or any client.
 
 **Fixez-vous le prix à ma place?** Non. Vous connaissez vos coûts et vos marges. Nous nous occupons du reste de la soumission.
 
-**Quels sites suivez-vous?** Les appels d'offres fédéraux et québécois pour l'instant. Nous ajoutons des provinces et des villes quand leurs sites le permettent. La liste est sur cette page et tenue à jour.
+**Quels sites suivez-vous?** Les appels d'offres fédéraux pour l'instant, à partir d'AchatsCanada, le site officiel du gouvernement du Canada. Nous ajoutons des provinces et des villes quand leurs sites le permettent.
 
 **Dois-je quand même m'inscrire auprès de l'acheteur?** Oui. La plupart des acheteurs demandent une inscription sur leur propre site pour télécharger les documents et soumissionner. Chaque appel d'offres renvoie à l'avis officiel.
 
-**Puis-je recevoir les courriels en français?** Oui. Choisissez le français à l'inscription ou dans Mon compte.
+**Puis-je recevoir les courriels en français?** Oui. Choisissez le français à l'inscription, ou écrivez à hello@bidro.ca pour changer.
 
 **Comment arrêter les courriels?** Cliquez sur « Se désabonner » au bas de n'importe quel courriel. Ça fonctionne en un clic.
 
