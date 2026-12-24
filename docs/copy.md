@@ -1,5 +1,7 @@
 # Bidro website and email copy
 
+Since 2026-12-23 the live wording is in web/src/i18n.js and web/src/copy-home.js. Where this file differs, those two are right.
+
 Dec 13, 2026 · @Mohammed
 
 Final wording for the website and emails, in English and French, for Claude Code to build with. Words in \[square brackets\] are filled in later. Save this as `docs/copy.md` beside the build pack.

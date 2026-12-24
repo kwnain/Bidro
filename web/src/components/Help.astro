@@ -1,35 +1,40 @@
 ---
 import Base from "../layouts/Base.astro";
 import { T } from "../i18n.js";
+import { N } from "../copy-home.js";
 const { lang } = Astro.props;
 const h = T[lang].help;
 const schema = [{ "@type": "Service", name: h.h1, description: h.desc, serviceType: "Bid preparation",
   provider: { "@id": "https://bidro.ca/#org" }, areaServed: { "@type": "Country", name: "Canada" } }];
-const booking = import.meta.env.PUBLIC_BOOKING_URL || "mailto:hello@bidro.ca";
+const booking = import.meta.env.PUBLIC_BOOKING_URL || `mailto:hello@bidro.ca?subject=${encodeURIComponent(h.mailSubject)}&body=${encodeURIComponent(h.mailBody)}`;
 ---
 <Base lang={lang} page="help" title={h.title} desc={h.desc} schema={schema}>
-  <section>
-    <div class="wrap">
+  <section class="top">
+    <div class="wrap top-grid">
       <h1>{h.h1}</h1>
-      <p class="lede">{h.intro}</p>
+      <div>
+        <p class="lede">{h.intro}</p>
+        <div class="cta"><a class="btn red" href={booking}>{h.btn}</a></div>
+        <p class="muted small">{h.orWrite} <!--email_off--><a href="mailto:hello@bidro.ca">hello@bidro.ca</a><!--/email_off--></p>
+      </div>
+    </div>
+  </section>
+  <section class="tint">
+    <div class="wrap sides">
+      <div><h2>{h.weTitle}</h2><ul>{h.we.map((x) => <li>{x}</li>)}</ul></div>
+      <div><h2>{h.youTitle}</h2><ul>{h.you.map((x) => <li>{x}</li>)}</ul></div>
     </div>
   </section>
   <section>
     <div class="wrap split">
-      <div><hr class="rule" /><h3>{h.weTitle}</h3><ul class="checks">{h.we.map((x) => <li>{x}</li>)}</ul></div>
-      <div><hr class="rule" /><h3>{h.youTitle}</h3><ul class="checks">{h.you.map((x) => <li>{x}</li>)}</ul></div>
+      <div><h2>{h.priceTitle}</h2><p class="lede">{h.price}</p></div>
+      <div><h2>{h.dontTitle}</h2><p class="lede">{h.dont}</p></div>
     </div>
   </section>
   <section class="band">
     <div class="wrap split">
-      <div><h2>{h.priceTitle}</h2><p class="lede">{h.price}</p></div>
-      <div><h3 style="margin-top:8px">{h.dontTitle}</h3><p>{h.dont}</p>
-        <p style="margin-top:28px"><a class="btn" href={booking}>{h.btn}</a></p></div>
-    </div>
-  </section>
-  <section>
-    <div class="wrap" style="max-width:820px">
-      <p class="lede" style="margin:0">{h.about}</p>
+      <h2>{N[lang].whoTitle}</h2>
+      <div><p class="lede" style="margin-top:0">{h.about}</p><p><a class="btn" href={booking}>{h.btn}</a></p></div>
     </div>
   </section>
 </Base>

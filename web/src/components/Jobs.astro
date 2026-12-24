@@ -1,8 +1,11 @@
 ---
 import Base from "../layouts/Base.astro";
+import Mail from "./Mail.astro";
 import { T, TRADES, ROUTES } from "../i18n.js";
+import { tradePath } from "../prices.js";
+import data from "../data/prices.json";
 const { lang } = Astro.props;
-const t = T[lang]; const j = t.jobs; const s = t.home.sample;
+const t = T[lang]; const j = t.jobs;
 const i = lang === "fr" ? 2 : 1;
 const names = Object.fromEntries(TRADES.map((tr) => [tr[0], tr[i]]));
 // Counts as of this build; the script below swaps in the live ones.
@@ -12,6 +15,7 @@ try {
   if (res.ok) st = await res.json();
 } catch (e) {}
 if (!st || !st.trades || !st.total) st = null;
+const paths = Object.fromEntries(Object.keys(data.trades).map((c) => [c, tradePath(c, lang)]));
 const rows = st ? Object.entries(st.trades).filter(([c, v]) => v.all > 0 && names[c]).sort((a, b) => b[1].all - a[1].all) : [];
 const asOf = (d) => new Date(d + "T12:00:00Z").toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 const schema = [{ "@type": "Service", name: "Bidro", description: j.desc, serviceType: "Tender alerts",
@@ -19,10 +23,9 @@ const schema = [{ "@type": "Service", name: "Bidro", description: j.desc, servic
   offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" } }];
 ---
 <Base lang={lang} page="jobs" title={j.title} desc={j.desc} schema={schema}>
-  <section class="hero">
-    <div class="wrap grid">
+  <section class="top">
+    <div class="wrap inbox">
       <div>
-        <p class="eyebrow">{j.eyebrow}</p>
         <h1>{j.h1}</h1>
         <p class="live" id="live" hidden={!st} set:html={st ? j.liveAll.replace("{n}", "<b>" + Number(st.total) + "</b>") : ""} />
         <p class="live-on muted" id="live-on" hidden></p>
@@ -32,21 +35,7 @@ const schema = [{ "@type": "Service", name: "Bidro", description: j.desc, servic
           <span class="muted small">{j.under}</span>
         </div>
       </div>
-      <aside class="notice" aria-label={s.label}>
-        <div class="tab"><span>{j.sampleTitle}</span><b>6:00</b></div>
-        <div class="body">
-          <div class="buyer">{s.buyer}</div>
-          <div class="title">{s.title}</div>
-          <div class="meta">{s.closes}</div>
-          <p>{s.check}</p>
-          <p>{s.past}</p>
-          <div class="btns">
-            <span class="btn sm">{s.b1}</span>
-            <span class="btn red sm">{s.b2}</span>
-            <span class="btn sm">{s.b3}</span>
-          </div>
-        </div>
-      </aside>
+      <Mail lang={lang} />
     </div>
   </section>
   <section>
@@ -60,9 +49,9 @@ const schema = [{ "@type": "Service", name: "Bidro", description: j.desc, servic
       <h2>{j.tableTitle}</h2>
       <table class="open">
         <thead><tr><th>{j.colTrade}</th><th>{j.colAll}</th><th>{j.colOn}</th></tr></thead>
-        <tbody id="rows">{rows.map(([c, v]) => <tr><td>{names[c]}</td><td class="n">{v.all}</td><td class="n">{v.on}</td></tr>)}</tbody>
+        <tbody id="rows">{rows.map(([c, v]) => <tr><td>{paths[c] ? <a href={paths[c]}>{names[c]}</a> : names[c]}</td><td class="n">{v.all}</td><td class="n">{v.on}</td></tr>)}</tbody>
       </table>
-      <p class="muted small">{j.tableNote} <span id="as-of">{st ? j.asOf.replace("{d}", asOf(st.as_of)) : ""}</span></p>
+      <p class="muted small">{j.tableLink} {j.tableNote} <span id="as-of">{st ? j.asOf.replace("{d}", asOf(st.as_of)) : ""}</span></p>
     </div>
   </section>
   <section class="band">
@@ -72,7 +61,7 @@ const schema = [{ "@type": "Service", name: "Bidro", description: j.desc, servic
         <p class="muted small">{j.under}</p></div>
     </div>
   </section>
-  <script define:vars={{ j, names, lang }}>
+  <script define:vars={{ j, names, lang, paths }}>
     const fmt = (str, v) => str.replace(/\{(\w+)\}/g, (_, k) => v[k]);
     const lower = (x) => x.charAt(0).toLowerCase() + x.slice(1);
     fetch("/api/stats").then((r) => (r.ok ? r.json() : null)).then((st) => {
@@ -94,7 +83,8 @@ const schema = [{ "@type": "Service", name: "Bidro", description: j.desc, servic
       if (st.as_of) document.getElementById("as-of").textContent = j.asOf.replace("{d}", new Date(st.as_of + "T12:00:00Z").toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }));
       for (const [c, v] of rows) {
         const tr = document.createElement("tr");
-        const a = document.createElement("td"); a.textContent = names[c];
+        const a = document.createElement("td");
+        if (paths[c]) { const l = document.createElement("a"); l.href = paths[c]; l.textContent = names[c]; a.append(l); } else a.textContent = names[c];
         const b = document.createElement("td"); b.className = "n"; b.textContent = v.all;
         const d = document.createElement("td"); d.className = "n"; d.textContent = v.on;
         tr.append(a, b, d); tb.append(tr);

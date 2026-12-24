@@ -1,17 +1,35 @@
 ---
 import Base from "../layouts/Base.astro";
+import Mail from "./Mail.astro";
 import { T, ROUTES } from "../i18n.js";
+import { N } from "../copy-home.js";
 const { lang } = Astro.props;
-const t = T[lang]; const h = t.how;
+const h = T[lang].how; const n = N[lang];
+const parts = [[0, 1], [1, 6], [6, 10]].map(([a, b], i) => ({ name: h.parts[i], steps: h.steps.slice(a, b) }));
 ---
 <Base lang={lang} page="how" title={h.title} desc={h.desc}>
-  <section>
-    <div class="wrap">
-      <h1>{h.h1}</h1>
-      <ol class="longsteps">
-        {h.steps.map(([b, p]) => <li><div><b>{b}</b> {p}</div></li>)}
-      </ol>
-      <p style="margin-top:40px"><a class="btn red" href={ROUTES.signup[lang]}>{t.home.cta}</a></p>
+  <section class="top">
+    <div class="wrap inbox">
+      <div>
+        <h1>{h.h1}</h1>
+        <p class="lede">{h.lede}</p>
+        <div class="cta"><a class="btn red" href={ROUTES.signup[lang]}>{n.cta}</a><span class="muted small">{n.under}</span></div>
+      </div>
+      <Mail lang={lang} />
+    </div>
+  </section>
+  {parts.map((p, i) => (
+    <section class={i === 1 ? "tint" : ""}>
+      <div class="wrap phase">
+        <h2>{p.name}</h2>
+        <ol>{p.steps.map(([b, x]) => <li><b>{b}</b> {x}</li>)}</ol>
+      </div>
+    </section>
+  ))}
+  <section class="band">
+    <div class="wrap split">
+      <h2>{n.endTitle}</h2>
+      <div><p class="lede" style="margin-top:0">{n.endText}</p><p><a class="btn" href={ROUTES.signup[lang]}>{n.cta}</a></p></div>
     </div>
   </section>
 </Base>

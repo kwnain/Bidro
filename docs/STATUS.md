@@ -82,3 +82,13 @@ Also before strangers (not friends): real privacy/terms text and a Quebec French
 - Privacy and terms wording (needs real legal text)
 - Quebec French proofread
 - Permission requests to the 8 sites that need them (on hold)
+
+## New site live (2026-12-23)
+
+- Live on bidro.ca: price lookup home page, past-prices pages for 11 trades, and every other page redesigned, EN/FR. The sign-up form now says what went wrong when a sign-up fails.
+- Emails use the strict price filter (collector/prices.py).
+- To test changes before they go live: push a branch, then open https://BRANCH.bidro-cqj.pages.dev.
+- Next: Google Search Console and Bing Webmaster Tools (Mohammed signs in), submit https://bidro.ca/sitemap.xml. See docs/growth-plan.md.
+- Before ads: turn on sending to real sign-ups (BIDRO_PHASE5, only when Mohammed says so), and a French proofread.
+- Prices on the site are a snapshot (as_of in web/src/data/prices.json). Refresh with `python -m collector prices-export`, then commit.
+- The sample tender closes January 14, 2027. Swap it afterwards (`mail1` in web/src/copy-home.js, bar width in home.css).

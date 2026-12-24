@@ -1,73 +1,171 @@
 ---
 import Base from "../layouts/Base.astro";
-import { T, ROUTES } from "../i18n.js";
+import Dots from "./Dots.astro";
+import Mail from "./Mail.astro";
+import { T, TRADES, ROUTES } from "../i18n.js";
+import { N, fill } from "../copy-home.js";
+import { summary, about, dollars, month, tradePath } from "../prices.js";
+import data from "../data/prices.json";
 const { lang } = Astro.props;
-const t = T[lang]; const h = t.home; const s = h.sample;
+const h = T[lang].home; const n = N[lang];
+const names = Object.fromEntries(TRADES.map((t) => [t[0], t[lang === "fr" ? 2 : 1]]));
+const codes = TRADES.map((t) => t[0]).filter((c) => data.trades[c]);
+const first = "roofing"; const jobs = data.trades[first]; const s = summary(jobs);
+const since = month(data.since.slice(0, 7), lang);
+const vals = { n: s.n, lo: about(s.lo, lang), hi: about(s.hi, lang), median: about(s.median, lang), since };
+let st = null;
+try {
+  const res = await fetch("https://bidro.ca/api/stats", { signal: AbortSignal.timeout(8000) });
+  if (res.ok) st = await res.json();
+} catch (e) {}
+const open = st && st.trades && st.total ? Object.entries(st.trades).filter(([c, v]) => v.all > 0 && names[c]).sort((a, b) => b[1].all - a[1].all).slice(0, 7) : [];
+const top = open.length ? open[0][1].all : 1;
+const paths = Object.fromEntries(codes.map((c) => [c, tradePath(c, lang)]));
 const schema = [{ "@type": "Service", name: "Bidro", description: h.desc, serviceType: "Tender alerts",
   provider: { "@id": "https://bidro.ca/#org" }, areaServed: { "@type": "Country", name: "Canada" },
   offers: { "@type": "Offer", price: "0", priceCurrency: "CAD" } }];
+const signup = ROUTES.signup[lang];
 ---
 <Base lang={lang} page="home" title={h.title} desc={h.desc} schema={schema}>
-  <section class="hero">
-    <div class="wrap grid">
-      <div>
-        <p class="eyebrow">{h.eyebrow}</p>
-        <h1>{h.h1}</h1>
-        <p class="lede">{h.sub}</p>
-        <div class="cta">
-          <a class="btn red" href={ROUTES.signup[lang]}>{h.cta}</a>
-          <span class="muted small">{h.under}</span>
+  <div class="v2">
+    <section class="top">
+      <div class="wrap top-grid">
+        <h1>{n.h1}</h1>
+        <div>
+          <p class="lede">{n.sub}</p>
+          <div class="cta"><a class="btn red" href={signup}>{n.cta}</a><span class="muted small">{n.under}</span></div>
         </div>
       </div>
-      <aside class="notice" aria-label={s.label}>
-        <div class="tab"><span>{s.label}</span><b>6:00</b></div>
-        <div class="body">
-          <div class="buyer">{s.buyer}</div>
-          <div class="title">{s.title}</div>
-          <div class="meta">{s.closes}</div>
-          <p>{s.check}</p>
-          <p>{s.past}</p>
-          <div class="btns">
-            <span class="btn sm">{s.b1}</span>
-            <span class="btn red sm">{s.b2}</span>
-            <span class="btn sm">{s.b3}</span>
+      <div class="wrap">
+        <div class="look" id="look">
+          <div class="chips" role="group" aria-label={n.pick}>
+            {codes.map((c) => <button type="button" data-c={c} aria-pressed={c === first ? "true" : "false"}>{names[c]}</button>)}
           </div>
+          <div class="look-grid">
+            <div>
+              <p class="half" id="half" aria-live="polite">{fill(n.half, vals)}</p>
+              <p class="muted small" id="count">{fill(n.count, vals)}</p>
+              <Dots lang={lang} jobs={jobs} />
+            </div>
+            <div class="recent">
+              <h2 class="mini">{n.recent}</h2>
+              <ul id="recent">{jobs.slice(0, 5).map((j) => <li><span>{j[2]}<small>{month(j[1], lang)}</small></span><b>{dollars(j[0], lang)}</b></li>)}</ul>
+              <p><a id="all" href={paths[first]}>{fill(n.all, { n: s.n })}</a></p>
+              <a class="btn red" id="mail" href={`${signup}?trade=${first}`}>{n.mail}</a>
+            </div>
+          </div>
+          <p class="muted small look-note">{n.noteShort}</p>
         </div>
-      </aside>
-    </div>
-  </section>
-  <section>
-    <div class="wrap">
-      <h2>{h.stepsTitle}</h2>
-      <ol class="steps">
-        {h.steps.map(([b, p], i) => <li><span class="n">0{i + 1}</span><b>{b}</b><p>{p}</p></li>)}
-      </ol>
-    </div>
-  </section>
-  <section class="tint">
-    <div class="wrap split">
-      <div>
-        <hr class="rule" />
-        <h2>{h.pastTitle}</h2>
       </div>
-      <div>
-        <p class="lede" style="margin-top:0">{h.pastText}</p>
-        <p class="muted">{h.pastSoon}</p>
+    </section>
+
+    <section class="tint">
+      <div class="wrap inbox">
+        <div>
+          <h2>{n.inboxTitle}</h2>
+          <p class="lede">{n.inboxText}</p>
+          <p class="muted">{n.inboxText2}</p>
+        </div>
+        <Mail lang={lang} />
       </div>
-    </div>
-  </section>
-  <section class="band">
-    <div class="wrap split">
-      <h2>{h.helpTitle}</h2>
-      <div>
-        <p class="lede" style="margin-top:0">{h.helpText}</p>
-        <p style="margin-top:28px"><a class="btn" href={ROUTES.help[lang]}>{h.helpBtn}</a></p>
+    </section>
+
+    <section>
+      <div class="wrap">
+        <h2>{n.weekTitle}</h2>
+        <ol class="week">{n.week.map(([d, t, x]) => <li class={t ? "send" : ""}><b>{d}</b>{t && <><span>{t}</span><em>{x}</em></>}</li>)}</ol>
+        <p class="lede">{n.weekText}</p>
       </div>
-    </div>
-  </section>
-  <section>
-    <div class="wrap">
-      <p class="muted" style="margin:0">{h.coverage}</p>
-    </div>
-  </section>
+    </section>
+
+    {open.length > 0 && <section class="tint">
+      <div class="wrap opens">
+        <div>
+          <h2>{fill(n.openTitle, { n: st.total })}</h2>
+          <p class="lede">{n.openText}</p>
+          <p><a href={ROUTES.jobs[lang]}>{n.openAll}</a></p>
+        </div>
+        <ul class="bars">{open.map(([c, v]) => <li><span>{names[c]}</span><i style={`--w:${v.all / top}`}></i><b>{v.all}</b></li>)}</ul>
+      </div>
+    </section>}
+
+    <section class="band who">
+      <div class="wrap split">
+        <div><h2>{n.whoTitle}</h2><p class="lede">{n.who}</p></div>
+        <div><p class="lede">{n.whoHelp}</p><p><a class="btn" href={ROUTES.help[lang]}>{n.whoBtn}</a></p></div>
+      </div>
+    </section>
+
+    <section class="end">
+      <div class="wrap">
+        <h2>{n.endTitle}</h2>
+        <p class="lede">{n.endText}</p>
+        <div class="cta"><a class="btn red" href={signup}>{n.cta}</a><span class="muted small">{n.under}</span></div>
+        <p class="muted small cover">{n.coverage}</p>
+      </div>
+    </section>
+  </div>
+  <script type="application/json" id="look-data" is:inline set:html={JSON.stringify({ lang, since, paths, signup }).replace(/</g, "\\u003c")} />
+  <script>
+    import { N, fill } from "../copy-home.js";
+    import { summary, about, dollars, month } from "../prices.js";
+    type Job = [number, string, string, string];
+    const cfg = JSON.parse(document.getElementById("look-data")!.textContent!);
+    const n = (N as any)[cfg.lang], lang = cfg.lang;
+    const $ = (id: string) => document.getElementById(id)!;
+    const plot = document.querySelector<HTMLElement>("#dots .dots-plot")!;
+    let trades: Record<string, Job[]> | null = null, want = "", shown = "roofing";
+    const load = () => (trades ? Promise.resolve(trades) : fetch("/data/prices.json").then((r) => { if (!r.ok) throw new Error(); return r.json(); }).then((d) => (trades = d)));
+
+    function render(code: string) {
+      const jobs = trades![code], s = summary(jobs) as any;
+      const v = { n: s.n, lo: about(s.lo, lang), hi: about(s.hi, lang), median: about(s.median, lang), since: cfg.since };
+      $("half").textContent = fill(n.half, v);
+      $("count").textContent = fill(n.count, v);
+      document.querySelector(".dots-latest")!.textContent = s.shown < s.n ? fill(n.latest, { shown: s.shown }) : "";
+      plot.dispatchEvent(new Event("bidro:change"));
+      plot.style.setProperty("--peak", s.peak);
+      // Left to right on both sides, so each dot slides a short way to its next price.
+      const old = [...plot.querySelectorAll<HTMLElement>("i:not(.gone)")].sort((a, b) => +a.style.getPropertyValue("--b") - +b.style.getPropertyValue("--b"));
+      const next = [...s.dots].sort((a: any, b: any) => a.b - b.b || a.k - b.k);
+      next.forEach((d: any, x: number) => {
+        let el = old[Math.floor((x * old.length) / next.length)];
+        if (!el || el.dataset.used) el = old.find((o) => !o.dataset.used)!;
+        const src = el || old[Math.min(x, old.length - 1)];
+        if (!el) { el = document.createElement("i"); el.style.cssText = src ? src.style.cssText : ""; el.className = "new"; plot.append(el); el.getBoundingClientRect(); }
+        el.dataset.used = "1";
+        el.className = d.mid ? "m" : "";
+        el.style.setProperty("--b", d.b); el.style.setProperty("--k", d.k);
+        const j = jobs[d.i];
+        el.dataset.t = `${dollars(j[0], lang)}|${j[2]}|${month(j[1], lang)}`;
+      });
+      old.filter((o) => !o.dataset.used).forEach((o) => { o.classList.add("gone"); setTimeout(() => o.remove(), 300); });
+      plot.querySelectorAll<HTMLElement>("i").forEach((o) => delete o.dataset.used);
+      const ul = $("recent"); ul.textContent = "";
+      for (const j of jobs.slice(0, 5)) {
+        const li = document.createElement("li"), a = document.createElement("span"), d = document.createElement("small"), b = document.createElement("b");
+        a.textContent = j[2]; d.textContent = month(j[1], lang); a.append(d); b.textContent = dollars(j[0], lang); li.append(a, b); ul.append(li);
+      }
+      const all = $("all") as HTMLAnchorElement; all.href = cfg.paths[code]; all.textContent = fill(n.all, { n: s.n });
+      ($("mail") as HTMLAnchorElement).href = `${cfg.signup}?trade=${code}`;
+      shown = code;
+    }
+    const press = (code: string) => document.querySelectorAll<HTMLElement>(".chips button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.c === code)));
+    function pick(code: string) {
+      want = code; press(code);
+      load().then(() => { if (want === code) render(code); }).catch(() => press(shown));
+    }
+    document.querySelector(".chips")!.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>("button"); if (!b) return;
+      b.scrollIntoView({ block: "nearest", inline: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      pick(b.dataset.c!);
+    });
+    document.querySelector(".chips")!.addEventListener("pointerenter", () => load().catch(() => {}), { once: true });
+    const q = new URLSearchParams(location.search).get("trade");
+    if (q && cfg.paths[q] && q !== shown) {
+      const row = document.querySelector<HTMLElement>(".chips")!, b = row.querySelector<HTMLElement>(`[data-c="${q}"]`)!;
+      row.scrollLeft += b.getBoundingClientRect().left - row.getBoundingClientRect().left - 24;
+      pick(q);
+    }
+  </script>
 </Base>

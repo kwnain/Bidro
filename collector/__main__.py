@@ -422,6 +422,17 @@ def _push_stats(con, today):
     return stats
 
 
+def cmd_prices_export(args):
+    """Rebuild the past prices shown on the website, from the award notices already collected."""
+    from pathlib import Path
+    from . import prices
+    con = db.connect(DB_PATH)
+    path = Path(__file__).resolve().parent.parent / "web" / "src" / "data" / "prices.json"
+    d = prices.export(con, path)
+    print(f"{d['total']} contracts in {len(d['trades'])} trades saved to {path}")
+    return 0
+
+
 def cmd_stats_push(args):
     con = db.connect(DB_PATH)
     stats = _push_stats(con, date.today())
@@ -570,6 +581,7 @@ def main(argv=None):
     cl.add_argument("--task", choices=["auto", "welcome", "alerts"], default="auto")
     sub.add_parser("db-push")
     sub.add_parser("stats-push")
+    sub.add_parser("prices-export")
     sub.add_parser("numbers")
     sub.add_parser("db-pull")
     pa = sub.add_parser("past")
@@ -583,7 +595,7 @@ def main(argv=None):
         "email-preview": cmd_email_preview, "send-test": cmd_send_test,
         "award-columns": cmd_award_columns, "awards": cmd_awards, "past": cmd_past,
         "nightly": cmd_nightly, "welcome": cmd_welcome, "cloud": cmd_cloud,
-        "db-push": cmd_db_push, "db-pull": cmd_db_pull, "stats-push": cmd_stats_push, "numbers": cmd_numbers,
+        "db-push": cmd_db_push, "db-pull": cmd_db_pull, "stats-push": cmd_stats_push, "prices-export": cmd_prices_export, "numbers": cmd_numbers,
     }[args.cmd]
     if getattr(args, "online_db", False):
         from . import supa

@@ -1,0 +1,39 @@
+---
+import Base from "../layouts/Base.astro";
+import Dots from "./Dots.astro";
+import { TRADES, ROUTES } from "../i18n.js";
+import { N, fill } from "../copy-home.js";
+import { summary, about, dollars, month, tradePath } from "../prices.js";
+import data from "../data/prices.json";
+const { lang, code } = Astro.props;
+const n = N[lang], p = n.pages, i = lang === "fr" ? 2 : 1;
+const name = TRADES.find((t) => t[0] === code)[i];
+const jobs = data.trades[code], s = summary(jobs);
+const keep = /HVAC|CVC/.test(name) ? name.charAt(0).toLowerCase() + name.slice(1) : name.toLowerCase();
+const v = { trade: name, tradeLower: keep, n: s.n, lo: about(s.lo, lang), hi: about(s.hi, lang), median: about(s.median, lang), since: month(data.since.slice(0, 7), lang),
+  asof: new Date(data.as_of + "T12:00:00Z").toLocaleDateString(lang === "fr" ? "fr-CA" : "en-CA", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" }) };
+const paths = { en: tradePath(code, "en"), fr: tradePath(code, "fr") };
+const desc = fill(p.trade.desc, v);
+const schema = [{ "@type": "Dataset", name: fill(p.trade.h1, v), description: desc, url: "https://bidro.ca" + paths[lang], license: "https://open.canada.ca/en/open-government-licence-canada",
+  isAccessibleForFree: true, dateModified: data.as_of, temporalCoverage: `${data.since}/${data.as_of}`, spatialCoverage: "Canada", creator: { "@id": "https://bidro.ca/#org" } }];
+---
+<Base lang={lang} page="prices" paths={paths} title={fill(p.trade.title, v)} desc={desc} schema={schema}>
+  <div class="v2">
+    <section class="top"><div class="wrap">
+      <h1 class="h1-sm">{fill(p.trade.h1, v)}</h1>
+      <p class="half">{fill(n.half, v)}</p>
+      <p class="muted small">{fill(n.count, v)}</p>
+      <Dots lang={lang} jobs={jobs} />
+      <div class="cta"><a class="btn red" href={`${ROUTES.signup[lang]}?trade=${code}`}>{n.mail}</a><span class="muted small">{n.under}</span></div>
+    </div></section>
+    <section class="tint"><div class="wrap">
+      <h2>{p.listTitle}</h2>
+      <table class="plist"><thead><tr><th>{p.colJob}</th><th class="w">{p.colWinner}</th><th>{p.colDate}</th><th class="r">{p.colPrice}</th></tr></thead>
+        <tbody>{jobs.map((j) => <tr><td>{j[2]}</td><td class="w">{j[3]}</td><td class="nb">{month(j[1], lang)}</td><td class="r nb"><b>{dollars(j[0], lang)}</b></td></tr>)}</tbody></table>
+    </div></section>
+    <section><div class="wrap split">
+      <div><h2>{p.howTitle}</h2>{p.how.map((x) => <p>{fill(x, v)}</p>)}</div>
+      <div><h2>{p.others}</h2><ul class="others">{TRADES.filter((t) => data.trades[t[0]] && t[0] !== code).map((t) => <li><a href={tradePath(t[0], lang)}>{t[i]}</a></li>)}</ul></div>
+    </div></section>
+  </div>
+</Base>

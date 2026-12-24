@@ -1,0 +1,19 @@
+---
+// A real tender, with the past-price range the email gives for it (collector/awards.py lookup).
+import { N } from "../copy-home.js";
+const { lang } = Astro.props; const m = N[lang].mail1;
+---
+<div class="mail">
+  <p class="mail-title">{m.title}</p>
+  <p class="muted small">{m.buyer}</p>
+  <p class="mail-close">{m.closes}</p>
+  <div class="mail-past">
+    <p class="small muted">{m.past}</p>
+    <p><b>{m.range}</b></p>
+    <p class="small muted">{m.detail}</p>
+    <div class="bar" aria-hidden="true"><i></i></div>
+    <p class="ends small muted" aria-hidden="true"><span>{m.lo}</span><span>{m.hi}</span></p>
+    <p class="small">{m.won}</p>
+  </div>
+  <div class="mail-btns" aria-hidden="true"><span class="a">{m.b2}</span><span>{m.b1}</span><span>{m.b3}</span></div>
+</div>

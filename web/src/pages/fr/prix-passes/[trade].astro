@@ -1,0 +1,9 @@
+---
+import C from "../../../components/PastTrade.astro";
+import { SLUGS } from "../../../prices.js";
+import data from "../../../data/prices.json";
+export function getStaticPaths() {
+  return Object.keys(data.trades).map((code) => ({ params: { trade: SLUGS[code][1] }, props: { code } }));
+}
+---
+<C lang="fr" code={Astro.props.code} />

@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import { TRADES } from "../i18n.js";
+import { N, fill } from "../copy-home.js";
+import { summary, about, month, tradePath } from "../prices.js";
+import data from "../data/prices.json";
+const { lang } = Astro.props;
+const n = N[lang], p = n.pages, x = p.index, i = lang === "fr" ? 2 : 1;
+const v = { n: data.total, since: month(data.since.slice(0, 7), lang) };
+const rows = TRADES.filter((t) => data.trades[t[0]]).map((t) => ({ c: t[0], name: t[i], s: summary(data.trades[t[0]]) }));
+---
+<Base lang={lang} page="prices" title={x.title} desc={fill(x.desc, v)}>
+  <div class="v2">
+    <section><div class="wrap">
+      <h1>{x.h1}</h1><p class="lede">{fill(x.lede, v)}</p>
+      <table class="plist"><thead><tr><th>{x.colTrade}</th><th class="r">{x.colHalf}</th><th class="r">{x.colN}</th></tr></thead>
+        <tbody>{rows.map((r) => <tr><td><a href={tradePath(r.c, lang)}>{r.name}</a></td><td class="r">{about(r.s.lo, lang)} {lang === "fr" ? "à" : "to"} {about(r.s.hi, lang)}</td><td class="r">{r.s.n}</td></tr>)}</tbody></table>
+      <p class="muted small look-note">{n.noteShort}</p>
+    </div></section>
+  </div>
+</Base>
