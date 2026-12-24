@@ -10,6 +10,7 @@ export const ROUTES = {
   unsub: { en: "/unsubscribed", fr: "/fr/desabonne" },
   noted: { en: "/noted", fr: "/fr/note" },
   jobs: { en: "/government-jobs", fr: "/fr/contrats-publics" },
+  prices: { en: "/past-prices", fr: "/fr/prix-passes" },
   terms: { en: "/terms", fr: "/fr/conditions" },
 };
 
@@ -47,7 +48,7 @@ export const PROVINCES = [
 export const T = {
   en: {
     lang: "en", other: "fr", otherLabel: "Français",
-    nav: { how: "How it works", help: "Bid help", faq: "Questions", signup: "Get free matches" },
+    nav: { prices: "Past prices", how: "How it works", help: "Bid help", faq: "Questions", signup: "Get free matches" },
     footer: "Bidro is an independent service. We aren't part of any government or tender site. Every match links to the official posting.",
     credit: "Federal tender data contains information licensed under the Open Government Licence - Canada.",
     home: {
@@ -193,7 +194,7 @@ export const T = {
   },
   fr: {
     lang: "fr", other: "en", otherLabel: "English",
-    nav: { how: "Comment ça marche", help: "Aide aux soumissions", faq: "Questions", signup: "Inscription gratuite" },
+    nav: { prices: "Prix passés", how: "Comment ça marche", help: "Aide aux soumissions", faq: "Questions", signup: "Inscription gratuite" },
     footer: "Bidro est un service indépendant, sans lien avec un gouvernement ou un site d'appels d'offres. Chaque résultat renvoie à l'avis officiel.",
     credit: "Les données fédérales contiennent des renseignements visés par la Licence du gouvernement ouvert - Canada.",
     home: {

@@ -1,0 +1,44 @@
+---
+// One dot per contract on a price scale. The table beside or below it carries the same facts for screen readers.
+import { N, fill } from "../copy-home.js";
+import { summary, dollars, month, at, TICKS } from "../prices.js";
+const { lang, jobs, id = "dots" } = Astro.props;
+const n = N[lang]; const s = summary(jobs);
+const short = (v) => lang === "fr" ? (v >= 1e6 ? v / 1e6 + " M$" : v / 1e3 + " k$") : v >= 1e6 ? "$" + v / 1e6 + "M" : "$" + v / 1e3 + "k";
+---
+<div class="dots" id={id} aria-hidden="true" data-lang={lang}>
+  <div class="dots-plot" style={`--peak:${s.peak}`}>
+    {s.dots.map((d) => <i class={d.mid ? "m" : ""} style={`--b:${d.b};--k:${d.k}`} data-t={`${dollars(jobs[d.i][0], lang)}|${jobs[d.i][2]}|${month(jobs[d.i][1], lang)}`} />)}
+    <div class="dots-tip" hidden><b></b><span></span><small></small></div>
+  </div>
+  <div class="dots-axis">{TICKS.map((v) => <span style={`left:${at(v) * 100}%`}>{short(v)}</span>)}</div>
+  <p class="dots-key"><span>{n.each}</span> <span class="dots-latest">{s.shown < s.n ? fill(n.latest, { shown: s.shown }) : ""}</span></p>
+</div>
+<script>
+  // Nearest dot to the pointer or finger: nobody has to hit a 10px target.
+  document.querySelectorAll<HTMLElement>(".dots-plot").forEach((plot) => {
+    const tip = plot.querySelector<HTMLElement>(".dots-tip")!;
+    let on: Element | null = null;
+    const clear = () => { on?.classList.remove("on"); on = null; tip.hidden = true; };
+    const show = (e: PointerEvent) => {
+      const box = plot.getBoundingClientRect();
+      let best: HTMLElement | null = null, dist = 40 * 40;
+      plot.querySelectorAll<HTMLElement>("i:not(.gone)").forEach((d) => {
+        const r = d.getBoundingClientRect(), dx = r.left + r.width / 2 - e.clientX, dy = r.top + r.height / 2 - e.clientY;
+        if (dx * dx + dy * dy < dist) { dist = dx * dx + dy * dy; best = d; }
+      });
+      if (!best) return clear();
+      if (best === on) return;
+      clear(); on = best as HTMLElement; on.classList.add("on");
+      const [p, t, m] = ((on as HTMLElement).dataset.t || "").split("|");
+      tip.children[0].textContent = p; tip.children[1].textContent = t; tip.children[2].textContent = m;
+      tip.hidden = false;
+      const r = on.getBoundingClientRect(), w = tip.offsetWidth;
+      tip.style.left = Math.min(Math.max(r.left - box.left + r.width / 2 - w / 2, 0), box.width - w) + "px";
+      tip.style.bottom = box.bottom - r.top + 10 + "px";
+    };
+    plot.addEventListener("pointermove", show); plot.addEventListener("pointerdown", show);
+    plot.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") clear(); });
+    plot.addEventListener("bidro:change", clear);
+  });
+</script>

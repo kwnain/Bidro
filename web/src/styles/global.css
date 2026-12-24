@@ -140,3 +140,10 @@ table.open { width: 100%; max-width: 760px; border-collapse: collapse; margin-to
 table.open th, table.open td { text-align: left; padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); }
 table.open th { font: 700 14px var(--body); color: var(--grey); }
 table.open td.n { font: 800 22px var(--head); color: var(--red); width: 120px; }
+
+/* Soft change between pages, in browsers that support it. The header stays put. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  .topbar { view-transition-name: topbar; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
+}

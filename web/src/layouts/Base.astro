@@ -7,11 +7,12 @@ import "@fontsource/ibm-plex-sans/700.css";
 import "../styles/global.css";
 import { T, ROUTES } from "../i18n.js";
 
-const { lang = "en", page = "home", title, desc, noindex = false, schema = [] } = Astro.props;
+const { lang = "en", page = "home", title, desc, noindex = false, paths = null, schema = [] } = Astro.props;
 const t = T[lang];
 const r = (key, l = lang) => ROUTES[key][l];
+const here = (l) => (paths ? paths[l] : ROUTES[page][l]); // pages outside ROUTES pass their own two addresses
 const SITE = "https://bidro.ca";
-const url = SITE + r(page);
+const url = SITE + here(lang);
 const hidden = noindex || ["thanks", "unsub", "noted"].includes(page);
 const image = `${SITE}/og-${lang}.png`;
 // Facts about Bidro for search engines and AI assistants. Keep them true: they get repeated.
@@ -34,9 +35,9 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": [org, si
     {hidden ? <meta name="robots" content="noindex" /> : (
       <>
         <link rel="canonical" href={url} />
-        <link rel="alternate" hreflang="en-CA" href={SITE + r(page, "en")} />
-        <link rel="alternate" hreflang="fr-CA" href={SITE + r(page, "fr")} />
-        <link rel="alternate" hreflang="x-default" href={SITE + r(page, "en")} />
+        <link rel="alternate" hreflang="en-CA" href={SITE + here("en")} />
+        <link rel="alternate" hreflang="fr-CA" href={SITE + here("fr")} />
+        <link rel="alternate" hreflang="x-default" href={SITE + here("en")} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="Bidro" />
         <meta property="og:title" content={title} />
@@ -57,10 +58,11 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": [org, si
       <div class="wrap">
         <a class="mark" href={r("home")}>Bidro<span>.</span></a>
         <nav class="nav" aria-label={lang === "fr" ? "Principal" : "Main"}>
+          <a href={r("prices")} aria-current={page === "prices" ? "page" : undefined}>{t.nav.prices}</a>
           <a href={r("how")} aria-current={page === "how" ? "page" : undefined}>{t.nav.how}</a>
           <a href={r("help")} aria-current={page === "help" ? "page" : undefined}>{t.nav.help}</a>
           <a href={r("faq")} aria-current={page === "faq" ? "page" : undefined}>{t.nav.faq}</a>
-          <a class="lang" href={r(page, t.other)} hreflang={t.other} lang={t.other}>{t.otherLabel}</a>
+          <a class="lang" href={here(t.other)} hreflang={t.other} lang={t.other}>{t.otherLabel}</a>
           <a class="btn red sm" href={r("signup")}>{t.nav.signup}</a>
         </nav>
       </div>

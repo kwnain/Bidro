@@ -43,6 +43,9 @@ const contact = address ? s.contact.replace(/\[[^\]]+\]/, address) : s.contact;
     </div>
   </section>
   <script define:vars={{ msg: s.errPick }}>
+    // Coming from a trade's prices: tick that trade already.
+    const from = new URLSearchParams(location.search).get("trade");
+    document.querySelectorAll('input[name="trades"]').forEach((b) => { if (b.value === from) b.checked = true; });
     document.getElementById("signup").addEventListener("submit", (e) => {
       const f = e.target;
       try { document.getElementById("attr").value = localStorage.getItem("bidro_src") || ""; } catch (x) {}
