@@ -45,4 +45,6 @@ jobs:
           printf '%s\n' "$BIDRO_ENV" > .env
       - name: Run
         if: env.SKIP != '1'
+        env:
+          BIDRO_PHASE5: "true"   # emails go to every active signup. "false" = only TEST_EMAIL. This beats the .env file.
         run: python -m collector cloud --task "${{ inputs.task || 'auto' }}"
