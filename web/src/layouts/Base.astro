@@ -73,7 +73,7 @@ const ld = JSON.stringify({ "@context": "https://schema.org", "@graph": [org, si
           <p>{t.credit}</p>
         </div>
         <div>
-          <p><a href={r("privacy")}>{t.privacyLink}</a> · <a href={r("terms")}>{t.termsLink}</a> · <Fragment set:html="<!--email_off-->hello@bidro.ca<!--/email_off-->" /></p>
+          <p><a href={r("privacy")}>{t.privacyLink}</a> · <a href={r("terms")}>{t.termsLink}</a> · <!--email_off-->hello@bidro.ca<!--/email_off--></p>
           <p>© {new Date().getFullYear()} Bidro</p>
         </div>
       </div>
