@@ -9,3 +9,6 @@ __pycache__/
 web/dist/
 web/.astro/
 web/.wrangler/
+# public past prices for the website
+!web/src/data/
+!web/src/pages/data/
