@@ -146,3 +146,6 @@
     .week::before, .bars i, .bar i { animation: grow linear both; animation-timeline: view(); animation-range: entry 20% cover 38%; }
   }
 }
+
+/* The sample email needs an edge on white pages */
+.top .mail { border: 1px solid var(--line); border-top: 6px solid var(--red); }
