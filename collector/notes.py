@@ -8,7 +8,7 @@ import json
 import os
 import re
 import urllib.request
-from datetime import date, datetime
+from datetime import date
 
 API_URL = "https://api.anthropic.com/v1/messages"
 # Rough cost guard: about 600 tokens in and 120 out per note. On Claude Haiku 5.5
@@ -16,12 +16,10 @@ API_URL = "https://api.anthropic.com/v1/messages"
 EST_COST_PER_NOTE_USD = 0.0005
 
 
-def plain_note(t, lang="en"):
+def plain_note(t, lang="en", today=None):
+    from .emailer import fmt_date  # emailer imports this file
     closes = t.get("closes_at")
-    when = None
-    if closes:
-        d = datetime.fromisoformat(closes)
-        when = f"{d.strftime('%b')} {d.day}"  # "%-d" is not supported on Windows
+    when = fmt_date(closes, lang, today) if closes else None
     if lang == "fr":
         check = "Lisez l'avis officiel pour les exigences obligatoires et les addendas."
         if t.get("addenda_count"):

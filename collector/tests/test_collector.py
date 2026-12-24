@@ -415,3 +415,14 @@ def test_numbers_report_counts_sources_and_referrals():
     r = cli.numbers_report(data, date(2026, 12, 23))
     assert "2026-12-21  2" in r and "google / cpc / ottawa-gc" in r and "REFERRALS: 1 sign-ups" in r
     assert "1 welcome" in r and "1 failed" in r and "1 want bid help" in r and "1 unsubscribed" in r
+
+
+def test_dates_show_the_year_only_when_it_is_not_this_year():
+    d, iso = date(2026, 12, 23), "2028-11-30T09:00:00-05:00"
+    assert emailer.fmt_datetime(iso, "en", d) == "Thu Nov 30, 2028, 9 AM"
+    assert emailer.fmt_datetime(iso, "fr", d) == "jeu. 30 nov. 2028, 9 h"
+    assert emailer.fmt_datetime("2026-12-30T14:00:00-05:00", "en", d) == "Wed Dec 30, 2 PM"
+    assert emailer.fmt_date("2026-12-30T14:00:00-05:00", "fr", d) == "30 déc."
+    from collector import notes
+    assert "(Nov 30, 2028)" in notes.plain_note({"closes_at": iso}, "en", d)[1]
+    assert "(30 nov. 2028)" in notes.plain_note({"closes_at": iso}, "fr", d)[1]

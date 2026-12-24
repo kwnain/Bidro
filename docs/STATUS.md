@@ -90,6 +90,7 @@ Also before strangers (not friends): real privacy/terms text and a Quebec French
 - To test changes before they go live: push a branch, then open https://BRANCH.bidro-cqj.pages.dev.
 - Next: Google Search Console and Bing Webmaster Tools (Mohammed signs in), submit https://bidro.ca/sitemap.xml. See docs/growth-plan.md.
 - Emails to real sign-ups are ON since 2026-12-23. To stop them: set BIDRO_PHASE5 to "false" in .github/workflows and push.
+- Closing dates show the year when it is not this year (2026-12-23).
 - Before ads: a French proofread.
 - Prices on the site are a snapshot (as_of in web/src/data/prices.json). Refresh with `python -m collector prices-export`, then commit.
 - The sample tender closes January 14, 2027. Swap it afterwards (`mail1` in web/src/copy-home.js, bar width in home.css).

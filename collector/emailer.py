@@ -137,27 +137,29 @@ PROVINCE_NAMES = {
 FR_MONTHS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."]
 
 
-def fmt_date(iso, lang):
+def fmt_date(iso, lang, today=None):
+    """Jan 8 / 8 janv., with the year when it isn't this year: Jan 8, 2027 / 8 janv. 2027."""
     if not iso:
         return "?"
     d = datetime.fromisoformat(iso)
+    far = d.year != (today or date.today()).year
     if lang == "fr":
-        return f"{d.day} {FR_MONTHS[d.month - 1]}"
-    return f"{d.strftime('%b')} {d.day}"  # "%-d" is not supported on Windows
+        return f"{d.day} {FR_MONTHS[d.month - 1]}" + (f" {d.year}" if far else "")
+    return f"{d.strftime('%b')} {d.day}" + (f", {d.year}" if far else "")  # "%-d" is not supported on Windows
 
 
-def fmt_datetime(iso, lang):
-    """Closing date with weekday and time: Fri Jan 8, 2 PM / ven. 8 janv., 14 h."""
+def fmt_datetime(iso, lang, today=None):
+    """Closing date with weekday and time: Fri Jan 8, 2 PM / ven. 8 janv., 14 h (and the year, as in fmt_date)."""
     if not iso:
         return "?"
     d = datetime.fromisoformat(iso)
     if lang == "fr":
         days = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
         t = f"{d.hour} h" + (f" {d.minute:02d}" if d.minute else "")
-        return f"{days[d.weekday()]} {d.day} {FR_MONTHS[d.month - 1]}, {t}"
+        return f"{days[d.weekday()]} {fmt_date(iso, lang, today)}, {t}"
     h = d.hour % 12 or 12
     t = f"{h}" + (f":{d.minute:02d}" if d.minute else "") + (" AM" if d.hour < 12 else " PM")
-    return d.strftime("%a %b ") + str(d.day) + ", " + t
+    return d.strftime("%a ") + fmt_date(iso, lang, today) + ", " + t
 
 
 def can_send_to(address, phase5_ready=None):
@@ -276,10 +278,10 @@ def build_alert(business, prefs, matches, lang="en", site_url="http://localhost:
     subject = (s["subject_one"] if n == 1 else s["subject"]).format(n=n, biz=business["business_name"])
     hello = (s["hello_one"] if n == 1 else s["hello"]).format(
         n=n, name=(f", {greeting_name}" if greeting_name else ""))
+    today = today or date.today()
     first = matches[0]["tender"] if matches else None
     preview = s["preview"].format(buyer=first["buyer"], title=first["title"][:60],
-                                  date=fmt_date(first.get("closes_at"), lang)) if first else ""
-    today = today or date.today()
+                                  date=fmt_date(first.get("closes_at"), lang, today)) if first else ""
 
     groups = [(s["soon"], [m for m in matches if m["section"] in ("closing_soon", "updated")]),
               (s["new"], [m for m in matches if m["section"] == "new"])]
@@ -293,9 +295,9 @@ def build_alert(business, prefs, matches, lang="en", site_url="http://localhost:
         parts_text.append(title.upper())
         for i, m in enumerate(items):
             t = m["tender"]
-            check, ours = (note_fn or notes.plain_note)(t, lang)
+            check, ours = (note_fn or (lambda x, y: notes.plain_note(x, y, today)))(t, lang)
             token = m.get("action_token", "")
-            closes = fmt_datetime(t.get("closes_at"), lang)
+            closes = fmt_datetime(t.get("closes_at"), lang, today)
             days = (datetime.fromisoformat(t["closes_at"]).date() - today).days if t.get("closes_at") else None
             left_txt = (s["days_left"].format(d=days) if days is not None and days >= 0 else "")
             urgent = days is not None and days <= 7
