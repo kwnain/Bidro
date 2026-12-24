@@ -122,7 +122,6 @@
 @media (max-width: 900px) {
   .phase, .sides, .faq, .form-grid { grid-template-columns: minmax(0, 1fr); }
   .phase h2, .next { position: static; }
-  .next { order: -1; margin-top: 20px; }
   .top-grid, .look-grid, .inbox, .opens { grid-template-columns: minmax(0, 1fr); }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -24px; padding: 0 24px 6px; scrollbar-width: none; }
 }

@@ -30,6 +30,6 @@ How people find Bidro, in the order to do it. Mohammed's rule still holds: ads a
 
 Visits to price pages, sign-ups per trade, and how many people press "I want bid help". Give each test at least two weeks before judging it.
 
-## Known problem: past prices in the emails
+## Fixed: past prices in the emails (2026-12-23)
 
-The emails match past contracts loosely. For one HVAC job the 8 "similar" contracts included a $1,332 thermostat job and a standing offer. The website uses a stricter filter (collector/prices.py). The emails should use it too, before strangers sign up.
+The emails used to match past contracts loosely (a $1,332 thermostat job and a standing offer counted as "similar" to an HVAC upgrade). They now use the same strict filter as the website, collector/prices.py, with up to 20 similar contracts. Audio-visual/IT emails show no past prices, because no title rule was reliable enough.

@@ -6,7 +6,8 @@ Bidro reads the tenders on CanadaBuys, the Government of Canada's official tende
 
 ## Pages
 
-- [Home](https://bidro.ca/): What Bidro does and a sample match.
+- [Home](https://bidro.ca/): What federal contracts sold for in 11 trades, and a sample match.
+- [Past prices](https://bidro.ca/past-prices): What past federal contracts sold for, by trade, with each contract listed.
 - [Government jobs for contractors](https://bidro.ca/government-jobs): How many federal tenders are open now, by trade.
 - [How it works](https://bidro.ca/how-it-works): From sign-up to the bid closing, step by step.
 - [Bid help](https://bidro.ca/bid-help): What is included in paid bid preparation, how it is priced, and who runs Bidro.
@@ -17,6 +18,7 @@ Bidro reads the tenders on CanadaBuys, the Government of Canada's official tende
 
 - [Accueil](https://bidro.ca/fr): Bidro en français.
 - [Contrats publics](https://bidro.ca/fr/contrats-publics): Appels d'offres fédéraux ouverts, par métier.
+- [Prix passés](https://bidro.ca/fr/prix-passes): Le prix des contrats fédéraux passés, par métier.
 - [Questions](https://bidro.ca/fr/questions): Questions sur les appels d'offres publics.
 
 ## Facts
