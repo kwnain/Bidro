@@ -51,7 +51,7 @@ Last updated: 2026-12-19
 3. First real alert to TEST_EMAIL (launch step 13), then two weeks reading his own Monday/Thursday alerts, plus the labelling test (50 tenders, two trades) to check matching.
 4. GitHub run live 2026-12-20: memory uploaded to Supabase Storage, BIDRO_ENV secret set by Mohammed, SENDING_ENABLED=true (BIDRO_PHASE5=false, so only TEST_EMAIL can be emailed). Run #1 worked but Resend refused the welcome (403, error 1010: its firewall blocks the default Python user agent); fixed by naming Bidro in the request. Run #2 started to send the welcome to kaunan786. Claude key expires 2027-01-19: make a new one and paste .env into BIDRO_ENV again.
 5. Meanwhile, Mohammed lines up 5 to 10 friendly contractors he knows personally (not Cycom clients) who sign up themselves on bidro.ca, so consent is theirs. Their alerts stay held back until step 6.
-6. Turn on: BIDRO_PHASE5=true and their addresses in ALLOWED_RECIPIENTS. Done when they get correct alerts for two weeks with nothing in spam.
+6. ~~Turn on~~ Done 2026-12-23 for every sign-up (switch is in .github/workflows/bidro.yml, not in BIDRO_ENV). First real sign-up got its welcome email the same evening. Still to watch: correct alerts for two weeks with nothing in spam.
 Also before strangers (not friends): real privacy/terms text and a Quebec French proofread.
 
 ## Finding customers: what the data says (2026-12-20)
