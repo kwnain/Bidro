@@ -70,6 +70,12 @@ Also before strangers (not friends): real privacy/terms text and a Quebec French
 
 - Site and email review done 2026-12-20: docs/site-review.md. First fixes: false Quebec claim, empty trade/province picker, fake "5 bidders" in the sample, no person behind the site.
 
+## Search and AI search basics (2026-12-23)
+- Live: sitemap.xml, robots.txt, llms.txt, canonical and language tags, page descriptions, share images (og-en.png, og-fr.png), structured data, a real "not found" page. Landing page counts are now in the page itself (as of the last build) and refresh live.
+- False claims from the site review are fixed (Quebec, bidder counts, picker, My account).
+- Next: Mohammed adds bidro.ca to Google Search Console and Bing Webmaster Tools and submits the sitemap. Then articles answering what contractors search for.
+- No Node on the laptop: test site changes by pushing a branch; Cloudflare builds it at BRANCH.bidro-cqj.pages.dev.
+
 ## Not built yet
 - Direct links for CanadaBuys' own notices: 520 of 952 open tenders have no link in the government file, so the email links to the CanadaBuys home page
 - Bid help page booking link and quote tracker (phase 7)

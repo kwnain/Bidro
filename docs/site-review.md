@@ -2,6 +2,8 @@
 
 An honest look at bidro.ca and the welcome email, plus outside research on what makes a small service look real, not AI-made.
 
+> Update 2026-12-23: the false claims in point 1 are fixed. Correction to point 2: the Bid help page does say who runs Bidro (Mohammed, Toronto). The gap is that the home page doesn't.
+
 ## Verdict
 
 The design does not look like typical AI output. There's no purple gradient, no glass effects and no stock photos, the type is bold and the colours are red and black, and it reads like a trade brand. The weak spots are the **claims** and the **missing human**:
