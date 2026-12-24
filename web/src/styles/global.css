@@ -34,7 +34,7 @@ img { max-width: 100%; display: block; }
   .topbar .wrap { flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; gap: 12px; }
   .topbar .wrap { position: relative; }
   .nav { margin-left: 0; gap: 8px 14px; }
-  .nav a { font-size: 14px; }
+  .nav a:not(.btn) { font-size: 14px; }
   .nav .lang { position: absolute; right: 24px; top: 18px; }
   .nav .btn { display: none; }
 }
