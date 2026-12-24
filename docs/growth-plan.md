@@ -4,7 +4,7 @@ How people find Bidro, in the order to do it. Mohammed's rule still holds: ads a
 
 ## What the research said
 
-- Free tools bring small companies visitors. One founder of a business tool calls their 26 free calculators and lookups their best source of customers. It's one person's report, not proof. ([Indie Hackers search, various founders](https://www.indiehackers.com/post/how-i-got-my-first-60-customers-from-reddit-without-spending-a-dime-on-ads-3d19b2c47c))
+- Free tools bring small companies visitors. One founder of a business tool calls their 26 free calculators and lookups their best source of customers. It's one person's report from a web search summary (original post not checked), not proof.
 - Pages built from data work only when each page has something useful of its own. Thin copies of one template don't. (marketingskills repo, programmatic-seo guide)
 - People skip text that fades in as they scroll, and may think the page has ended. So nothing on our pages hides text. ([Nielsen Norman Group](https://www.nngroup.com/articles/scroll-fading-101/))
 - Browsers can now do scroll and page-change animations by themselves, so we need no animation library. ([Chrome](https://developer.chrome.com/articles/scroll-driven-animations), [WebKit](https://webkit.org/blog/17101/a-guide-to-scroll-driven-animations-with-just-css/))
