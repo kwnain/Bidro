@@ -12,7 +12,7 @@ with no matching column stays empty. Values are never guessed.
 import re
 from datetime import date
 
-from . import canadabuys, db, matcher
+from . import canadabuys, db, matcher, prices
 
 # field -> exact names first, then a name pattern to look for
 FIELDS = {
@@ -148,11 +148,11 @@ def upsert_result(con, r):
 # ---------- past results lookup ----------
 
 MIN_RESULTS = 3
-MAX_RESULTS = 8
+MAX_RESULTS = 20
 YEARS_BACK = 5
 STOP = set("""the and for with from into this that your des les pour avec dans une sur aux est
 supply delivery services service contract project projects work works various canada federal
-building buildings site sites replacement repair repairs installation""".split())
+building buildings site sites replacement repair repairs installation upgrade upgrades system systems""".split())
 
 
 def _words(text):
@@ -187,29 +187,30 @@ def _pct(sorted_vals, p):
 
 
 def lookup(con, tender, trade, provinces=(), today=None):
-    """Similar past federal awards for a tender, or None when there are too few to be useful."""
+    """Similar past federal awards for a tender, or None when there are too few to be useful.
+
+    Uses the website's strict filter (prices.py), so a thermostat swap or a standing offer never sets
+    the range. Always across Canada: the notices often carry the buyer's head office as the province."""
     if not trade:
         return None
     today = today or date.today()
     since = date(today.year - YEARS_BACK, today.month, 1).isoformat()
     rows = [dict(r) for r in con.execute(
-        "select * from results where trade=? and winning_price_cents is not null and awarded_at >= ?",
-        (trade, since))]
+        "select * from results where winning_price_cents >= ? and awarded_at between ? and ?",
+        (prices.MIN_CENTS, since, today.isoformat())) if prices.fits_row(r["title"], r["unspsc_codes"], trade)]
     want = _words(tender.get("title"))
     if not want:
         return None
     for r in rows:
         r["overlap"] = len(want & _words(r["title"]))
-    rows = [r for r in rows if r["overlap"] >= 1]
-    tender_prov = [p for p in (tender.get("regions") or []) if p != "CA"] or list(provinces)
-    local = [r for r in rows if r["province"] in tender_prov] if tender_prov else []
-    pick, where = (local, tender_prov[0] if len(tender_prov) == 1 else None) if len(local) >= MIN_RESULTS else (rows, "CA")
+    pick = list({(prices.clean_title(r["title"]).lower(), r["winning_price_cents"]): r
+                 for r in rows if r["overlap"] >= 1}.values())
     if len(pick) < MIN_RESULTS:
         return None
     pick.sort(key=lambda r: (r["overlap"], r["awarded_at"] or ""), reverse=True)
     pick = pick[:MAX_RESULTS]
-    prices = sorted(r["winning_price_cents"] for r in pick)
-    lo_c, hi_c = (_pct(prices, 0.2), _pct(prices, 0.8)) if len(prices) >= 5 else (prices[0], prices[-1])
+    amounts = sorted(r["winning_price_cents"] for r in pick)
+    lo_c, hi_c = (_pct(amounts, 0.2), _pct(amounts, 0.8)) if len(amounts) >= 5 else (amounts[0], amounts[-1])
     years = sorted({r["awarded_at"][:4] for r in pick if r["awarded_at"]})
     bidders = sorted(r["bidder_count"] for r in pick if r["bidder_count"])
     winners = [r["winner"] for r in pick if r["winner"]]
@@ -224,8 +225,8 @@ def lookup(con, tender, trade, provinces=(), today=None):
         "bidders": (f"{bidders[0]} to {bidders[-1]}" if bidders and bidders[0] != bidders[-1]
                     else (str(bidders[0]) if bidders else None)),
         "lo": _round_k(lo_c), "hi": _round_k(hi_c),
-        "min": _nice(prices[0], up=False), "max": _nice(prices[-1], up=True),
+        "min": _nice(amounts[0], up=False), "max": _nice(amounts[-1], up=True),
         "won_kind": won,
-        "where": where,
+        "where": "CA",
         "sources": [r["source_url"] for r in pick],
     }

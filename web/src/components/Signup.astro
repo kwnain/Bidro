@@ -8,9 +8,10 @@ const address = import.meta.env.PUBLIC_MAILING_ADDRESS;
 const contact = address ? s.contact.replace(/\[[^\]]+\]/, address) : s.contact;
 ---
 <Base lang={lang} page="signup" title={s.title} desc={s.desc}>
-  <section>
+  <section class="top">
     <div class="wrap">
       <h1>{s.h1}</h1>
+      <div class="form-grid">
       <form class="signup" method="post" action="/api/signup" id="signup" novalidate>
         <input type="hidden" name="form_version" value="2026-12-a" />
         <input type="hidden" name="page_lang" value={lang} />
@@ -40,9 +41,13 @@ const contact = address ? s.contact.replace(/\[[^\]]+\]/, address) : s.contact;
         <p class="error" id="err" role="alert"></p>
         <button class="btn red" type="submit">{s.btn}</button>
       </form>
+      <aside class="next"><h2>{s.nextTitle}</h2><ol>{s.next.map((x) => <li>{x}</li>)}</ol></aside>
+      </div>
     </div>
   </section>
-  <script define:vars={{ msg: s.errPick }}>
+  <script define:vars={{ msg: s.errPick, back: { 1: s.err1, 2: s.err2 } }}>
+    const code = new URLSearchParams(location.search).get("error");
+    if (back[code]) { const e = document.getElementById("err"); e.textContent = back[code]; e.scrollIntoView({ block: "center" }); }
     // Coming from a trade's prices: tick that trade already.
     const from = new URLSearchParams(location.search).get("trade");
     document.querySelectorAll('input[name="trades"]').forEach((b) => { if (b.value === from) b.checked = true; });

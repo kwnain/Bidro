@@ -7,11 +7,14 @@ const schema = [{ "@type": "FAQPage", inLanguage: lang === "fr" ? "fr-CA" : "en-
   mainEntity: f.items.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }];
 ---
 <Base lang={lang} page="faq" title={f.title} desc={f.desc} schema={schema}>
-  <section>
-    <div class="wrap" style="max-width:860px">
-      <h1>{f.h1}</h1>
-      <div style="margin-top:32px;border-top:4px solid var(--ink)">
-        {f.items.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+  <section class="top">
+    <div class="wrap faq">
+      <div>
+        <h1>{f.h1}</h1>
+        <p class="lede">{f.ask} <!--email_off--><a href="mailto:hello@bidro.ca">hello@bidro.ca</a><!--/email_off--></p>
+      </div>
+      <div class="faq-list">
+        {f.items.map(([q, a], i) => <details open={i === 0}><summary>{q}</summary><p>{a}</p></details>)}
       </div>
     </div>
   </section>

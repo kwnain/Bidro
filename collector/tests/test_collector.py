@@ -156,7 +156,7 @@ def test_past_lookup_range(tmp_path):
     con, _, _ = _awards_db(tmp_path)
     tender = {"title": "Roof replacement at the regional office", "regions": ["ON"]}
     p = awards.lookup(con, tender, "roofing", today=date(2026, 12, 18))
-    assert p["n"] == 5 and p["where"] == "ON"
+    assert p["n"] == 5 and p["where"] == "CA"
     assert p["lo"] < p["hi"] and p["min"] <= p["lo"] and p["hi"] <= p["max"]
     assert p["bidders"] == "5 to 8"
     assert p["won_kind"] == ("same", 3, 5)
@@ -179,7 +179,7 @@ def test_email_shows_price_range(tmp_path):
                               [{"tender": tender, "section": "new", "action_token": "x"}], "en",
                               today=date(2026, 12, 18))
     assert "Similar jobs went for $" in out["html"]
-    assert "in Ontario" in out["text"] and "The same company won 3 of 5." in out["text"]
+    assert "across Canada" in out["text"] and "The same company won 3 of 5." in out["text"]
 
 
 # ---------- nightly run (phase 5) ----------

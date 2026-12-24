@@ -43,3 +43,26 @@ class PricesTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_email_range_leaves_out_small_jobs_and_standing_offers():
+    from collector import awards
+    con = sqlite3.connect(":memory:")
+    con.row_factory = sqlite3.Row
+    con.execute("create table results (title, unspsc_codes, awarded_at, winner, winning_price_cents, bidder_count, source_url)")
+    hvac = '["72151201"]'
+    con.executemany("insert into results values (?,?,?,?,?,null,'')", [
+        ("HVAC Upgrades - St. Anthony Airport", hvac, "2026-04-01", "A Ltd", 141000000),
+        ("Pumphouse HVAC Upgrades", hvac, "2023-11-14", "B Ltd", 15500000),
+        ("HVAC System Replacement", hvac, "2025-07-06", "C Ltd", 40000000),
+        ("HVAC Thermostat Upgrades", hvac, "2024-01-25", "D Ltd", 133200),
+        ("HVAC Filters Standing Offer", hvac, "2026-08-19", "E Ltd", 34800000)])
+    p = awards.lookup(con, {"title": "U66 HVAC Upgrades"}, "plumbing_hvac", today=date(2026, 12, 23))
+    assert p["n"] == 3 and (p["lo"], p["hi"]) == (155, 1410) and p["where"] == "CA"
+    assert awards.lookup(con, {"title": "U66 HVAC Upgrades"}, "av_it", today=date(2026, 12, 23)) is None
+
+
+def test_contracts_without_a_code_need_a_clear_title():
+    assert prices.fits("Roof Replacement, Laurier House", [], "roofing")
+    assert not prices.fits("Municipal Sidewalk Tractor", [], "paving_concrete")
+    assert not prices.fits("Forensic Workstation", [], "furniture")

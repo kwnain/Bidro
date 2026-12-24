@@ -5,8 +5,8 @@ const { lang, page, kind } = Astro.props;
 const m = T[lang][kind];
 ---
 <Base lang={lang} page={page} title={m.title}>
-  <section>
-    <div class="wrap" style="max-width:820px;min-height:40vh">
+  <section class="top">
+    <div class="wrap" style="min-height:44vh">
       <h1>{m.h1}</h1>
       {m.text && <p class="lede">{m.text}</p>}
       {kind === "noted" && (
@@ -19,7 +19,9 @@ const m = T[lang][kind];
           </script>
         </>
       )}
-      <p style="margin-top:32px"><a class="btn" href={ROUTES.home[lang]}>Bidro</a></p>
+      <div class="cta">
+        {kind === "unsub" ? <a class="btn" href={ROUTES.home[lang]}>Bidro</a> : <a class="btn red" href={ROUTES.prices[lang]}>{T[lang].seePrices}</a>}
+      </div>
     </div>
   </section>
 </Base>

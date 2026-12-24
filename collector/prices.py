@@ -10,6 +10,7 @@ Quebec), so a province breakdown would be wrong.
 import json
 import re
 from datetime import date
+from functools import lru_cache
 
 MIN_CENTS = 5000 * 100
 YEARS_BACK = 5
@@ -30,15 +31,25 @@ TITLE = {
     "furniture": r"furniture|\bchairs?\b|\bdesks?\b|workstations?|mobilier|cabinets?\b|lockers?\b",
     "engineering_consulting": r"\bengineering (services|consult|design|stud)|architectural|\bdesign services|consulting services|geotechnical|feasibility|environmental (assessment|consult|site)|services[- ]conseils?|génie",
 }
+# Trades too small for their own page on the site; used for the past prices in the emails.
+EMAIL_TITLE = {
+    "doors_windows": r"\b(doors?|windows?)\b.*\b(replacement|repairs?|installation|upgrades?)|\b(replacement|repairs?|installation) of .*\b(doors?|windows?)\b|\bportes\b|fenêtres",
+    "flooring": r"\bflooring\b|\bcarpet(ing)? (replacement|installation)|floor (covering|replacement)|revêtements? de sol",
+    "fencing": r"\bfenc(e|es|ing)\b|clôture",
+    "security_systems": r"security systems?|access control|\bcctv\b|intrusion (detection|alarm)|video surveillance|système de sécurité",
+    "signage": r"\bsignage\b|\bsigns\b|wayfinding|signalisation",
+    "moving_storage": r"\bmoving (services|and)|relocation services|déménagement",
+    "printing": r"\bprinting\b|impression de",
+}
 # construction and service trades must also carry a matching goods-and-services code
 CODE = {
-    "roofing": ("72",), "electrical": ("72",), "plumbing_hvac": ("72",), "painting": ("72",),
+    "roofing": ("72", "3015"), "electrical": ("72",), "plumbing_hvac": ("72",), "painting": ("72",),
     "paving_concrete": ("72",), "demolition_abatement": ("72", "76"), "general_contracting": ("72",),
     "landscaping": ("70", "72"), "snow_removal": ("72", "76"), "janitorial": ("76",),
     "furniture": ("56",), "engineering_consulting": ("80", "81", "77"),
 }
 SKIP = {
-    "*": r"standing offer|supply arrangement|source list|\bRFSA\b|\bRFSO\b|\bRISO\b|\bSOSA\b|offre [àa] commandes|arrangement en mati|translation|traduction"
+    "*": r"standing offer|supply arrangement|source list|\bRFSA\b|\bRFSO\b|\bRISO\b|\bSOSA\b|\bSOA\b|offre [àa] commandes|arrangement en mati|translation|traduction"
          r"|^\s*(amend|amd)|\bvessel\b|\bCCGS\b|\bHMCS\b|\bship\b|aircraft|vehicle|software|licen[cs]e|munition|ordnance|\btraining\b|\bguards?\b",
     "roofing": r"shelter|design|snow", "painting": r"spray paint|face paint|traffic paint|body ?work|\bsupply of\b",
     "landscaping": r"mower|tractor|\bkit\b|equipment", "snow_removal": r"acquisition|snowplow for|equipment|blower",
@@ -47,7 +58,11 @@ SKIP = {
     "general_contracting": r"materials?\b|consult|engineering|\bdesign\b|architect|janitorial|snow|\btools?\b|survey|inspection",
     "electrical": r"\bhardware\b|supplies|design|consult", "plumbing_hvac": r"\bfuel\b|propane|design|consult|rental|generator|\bdams?\b|barrage",
 }
+NO_CODE_OK = {"roofing", "general_contracting", "paving_concrete", "demolition_abatement", "landscaping", "snow_removal",
+              "plumbing_hvac", "janitorial"}
+GOODS = re.compile(r"tractor|trailer|\bsupply of\b|supplies\b|products?\b|manufactur|cabinet|\bsystem$|purchase|acquisition", re.I)
 _T = {k: re.compile(v, re.I) for k, v in TITLE.items()}
+_ALL = {**_T, **{k: re.compile(v, re.I) for k, v in EMAIL_TITLE.items()}}
 _S = {k: re.compile(v, re.I) for k, v in SKIP.items()}
 COMPANY = re.compile(r"\b(ltd|limited|limit[ée]e|lt[ée]e|inc|corp|corporation|llp|lp|ulc|s\.?e\.?n\.?c|enr|company|group|groupe|"
                      r"construction|contracting|services|enterprises|entreprises|roofing|electric|mechanical)\b", re.I)
@@ -68,13 +83,26 @@ def clean_title(title):
     return t[:1].upper() + t[1:]
 
 
+def fits(title, codes, trade):
+    """True when this past contract is clearly work in this trade."""
+    if trade not in _ALL or not _ALL[trade].search(title) or _S["*"].search(title):
+        return False
+    if trade in _S and _S[trade].search(title):
+        return False
+    if not codes:  # older notices often have none: trust the title for hands-on trades, never for goods
+        return trade in NO_CODE_OK and not GOODS.search(title)
+    return trade not in CODE or any(str(c).startswith(CODE[trade]) for c in codes)
+
+
+@lru_cache(maxsize=None)
+def fits_row(title, codes_json, trade):
+    """fits() for a database row. Remembered, because every tender in a run looks through the same contracts."""
+    return fits(title, json.loads(codes_json or "[]"), trade)
+
+
 def trade_for(title, codes):
-    for trade, pattern in _T.items():  # specific trades come first, general contracting after them
-        if not pattern.search(title) or (trade in _S and _S[trade].search(title)):
-            continue
-        if any(str(c).startswith(CODE[trade]) for c in codes):
-            return trade
-    return None
+    # specific trades come first, general contracting after them
+    return next((t for t in _T if fits(title, codes, t)), None)
 
 
 def build(con, today=None):
@@ -85,8 +113,6 @@ def build(con, today=None):
             "select title, unspsc_codes, awarded_at, winner, winning_price_cents p from results "
             "where winning_price_cents >= ? and awarded_at between ? and ? order by awarded_at desc, title",
             (MIN_CENTS, since, today.isoformat())):
-        if _S["*"].search(r["title"]):
-            continue
         trade = trade_for(r["title"], json.loads(r["unspsc_codes"] or "[]"))
         if not trade:
             continue

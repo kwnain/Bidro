@@ -1,4 +1,4 @@
-/* New home page and past-prices pages. Everything sits under .v2 so the other pages keep their look. */
+/* The look of every page body (.v2 is on <main>). global.css holds the basics, header and footer. */
 .v2 h1, .v2 h2 { text-transform: none; letter-spacing: -.005em; text-wrap: balance; }
 .v2 h1 { font-size: clamp(46px, 7vw, 96px); line-height: .94; }
 .v2 .h1-sm { font-size: clamp(38px, 5vw, 64px); max-width: 26ch; margin-bottom: 28px; }
@@ -55,7 +55,7 @@
 .mail-title { font-weight: 700; font-size: 22px; line-height: 1.2; margin: 4px 0 6px !important; }
 .mail-past { background: #f6f6f4; padding: 14px 16px; margin: 16px 0; }
 .bar { height: 10px; background: #dcdcd8; margin: 12px 0 6px; }
-.bar i { display: block; height: 100%; margin-left: 3%; width: 50%; background: var(--red); transform-origin: left; }
+.bar i { display: block; height: 100%; margin-left: 2.6%; width: 47.5%; background: var(--red); transform-origin: left; }
 .ends { display: flex; justify-content: space-between; }
 .mail-btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .mail-btns span { border: 2px solid var(--ink); border-radius: 4px; padding: 9px 13px; font-weight: 700; font-size: 14px; }
@@ -88,7 +88,41 @@
 .plist .nb { white-space: nowrap; }
 .others li { padding: 7px 0; }
 
+/* How it works */
+.phase { display: grid; grid-template-columns: 1fr 1.7fr; gap: 20px 56px; }
+.phase h2 { position: sticky; top: 24px; align-self: start; }
+.phase ol { list-style: none; margin: 0; padding: 0; border-top: 4px solid var(--ink); }
+.phase li { padding: 16px 0; border-bottom: 1px solid #d9d9d5; font-size: 18px; max-width: 44em; }
+
+/* Bid help */
+.sides { display: grid; grid-template-columns: 1.7fr 1fr; gap: 40px 56px; align-items: start; }
+.sides ul { list-style: none; margin: 20px 0 0; padding: 0; border-top: 4px solid var(--ink); }
+.sides li { padding: 14px 0; border-bottom: 1px solid #d9d9d5; font-size: 18px; }
+
+/* Questions */
+.faq { display: grid; grid-template-columns: 1fr 1.7fr; gap: 28px 56px; align-items: start; }
+.faq-list { border-top: 4px solid var(--ink); }
+.v2 details summary { text-transform: none; font-size: 24px; line-height: 1.15; gap: 20px; min-height: 28px; }
+.v2 details p { font-size: 18px; }
+
+/* Sign-up */
+.form-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px 72px; align-items: start; }
+.next { margin-top: 32px; border-top: 4px solid var(--ink); padding-top: 18px; position: sticky; top: 24px; }
+.next h2 { font-size: 30px; }
+.next ol { padding: 0; margin: 12px 0 0; list-style: none; }
+.next li { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.choices label { min-height: 44px; transition: background-color .15s; }
+.choices label:has(input:checked) { background: var(--tint); font-weight: 600; }
+
+/* Government jobs, privacy, terms */
+.v2 .live, .v2 .points b { text-transform: none; }
+.v2 .legal h1 { font-size: clamp(42px, 5vw, 64px); }
+.v2 .legal h2 { font-size: 30px; }
+
 @media (max-width: 900px) {
+  .phase, .sides, .faq, .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .phase h2, .next { position: static; }
+  .next { order: -1; margin-top: 20px; }
   .top-grid, .look-grid, .inbox, .opens { grid-template-columns: minmax(0, 1fr); }
   .chips { flex-wrap: nowrap; overflow-x: auto; margin: 0 -24px; padding: 0 24px 6px; scrollbar-width: none; }
 }

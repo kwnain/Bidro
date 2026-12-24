@@ -1,13 +1,13 @@
 ---
-import "../styles/home.css";
 import Base from "../layouts/Base.astro";
 import Dots from "./Dots.astro";
+import Mail from "./Mail.astro";
 import { T, TRADES, ROUTES } from "../i18n.js";
 import { N, fill } from "../copy-home.js";
 import { summary, about, dollars, month, tradePath } from "../prices.js";
 import data from "../data/prices.json";
 const { lang } = Astro.props;
-const h = T[lang].home; const n = N[lang]; const m = n.mail1;
+const h = T[lang].home; const n = N[lang];
 const names = Object.fromEntries(TRADES.map((t) => [t[0], t[lang === "fr" ? 2 : 1]]));
 const codes = TRADES.map((t) => t[0]).filter((c) => data.trades[c]);
 const first = "roofing"; const jobs = data.trades[first]; const s = summary(jobs);
@@ -66,19 +66,7 @@ const signup = ROUTES.signup[lang];
           <p class="lede">{n.inboxText}</p>
           <p class="muted">{n.inboxText2}</p>
         </div>
-        <div class="mail">
-          <p class="muted small">{m.buyer}</p>
-          <p class="mail-title">{m.title}</p>
-          <p class="mail-close">{m.closes}</p>
-          <div class="mail-past">
-            <p class="small muted">{m.past}</p>
-            <p><b>{m.range}</b></p>
-            <p class="small muted">{m.detail}</p>
-            <div class="bar" aria-hidden="true"><i></i></div>
-            <p class="ends small muted" aria-hidden="true"><span>{m.lo}</span><span>{m.hi}</span></p>
-          </div>
-          <div class="mail-btns" aria-hidden="true"><span class="a">{m.b1}</span><span>{m.b2}</span><span>{m.b3}</span></div>
-        </div>
+        <Mail lang={lang} />
       </div>
     </section>
 
