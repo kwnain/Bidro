@@ -48,7 +48,7 @@ export const N = {
     },
   },
   fr: {
-    h1: "Voyez à quel prix les contrats publics de votre métier ont été accordés.",
+    h1: "Voyez le prix des contrats publics de votre métier.",
     sub: "Puis recevez les nouveaux par courriel. Gratuit, chaque lundi et jeudi avant 6 h, quand quelque chose vous convient.",
     cta: "Recevoir mes appels d'offres", under: "Sans carte. Désabonnement en un clic.",
     pick: "Choisissez votre métier",

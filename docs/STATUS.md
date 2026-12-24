@@ -82,3 +82,10 @@ Also before strangers (not friends): real privacy/terms text and a Quebec French
 - Privacy and terms wording (needs real legal text)
 - Quebec French proofread
 - Permission requests to the 8 sites that need them (on hold)
+
+## New home page on a test link (2026-12-23)
+
+- Branch `new-home`, test copy at https://new-home.bidro-cqj.pages.dev. The real site is unchanged until it's merged into main.
+- Done: price lookup, past-prices pages for 11 trades (EN/FR), week view, open jobs, "Mohammed runs Bidro", sign-up form ticks the trade someone came from.
+- Next: Mohammed looks at it and approves or asks for changes. Then use the strict price filter in the emails. See docs/growth-plan.md.
+- Prices on the site are a snapshot (as_of in web/src/data/prices.json). Refresh with `python -m collector prices-export`, then commit.

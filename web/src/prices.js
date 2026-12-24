@@ -1,7 +1,7 @@
 // Past contract prices (data/prices.json, made by `python -m collector prices-export`).
 // Used at build time and in the browser, so both always agree.
 export const BINS = 36;
-const LO = Math.log10(5000), HI = Math.log10(20000000);
+const LO = Math.log10(5000), HI = Math.log10(100000000);
 export const MAX_DOTS = 150;
 export const at = (p) => Math.min(Math.max((Math.log10(p) - LO) / (HI - LO), 0), 1);
 export const TICKS = [10000, 100000, 1000000, 10000000];
@@ -18,7 +18,8 @@ export function summary(jobs) {
   const s = jobs.map((j) => j[0]).sort((a, b) => a - b);
   const lo = pct(s, 0.25), hi = pct(s, 0.75);
   const shown = jobs.slice(0, MAX_DOTS), stack = {};
-  const dots = shown.map((j, i) => {
+  // Cheapest first, so the red middle half stays together inside each column.
+  const dots = shown.map((j, i) => [j, i]).sort((a, b) => a[0][0] - b[0][0]).map(([j, i]) => {
     const b = Math.min(Math.floor(at(j[0]) * BINS), BINS - 1);
     const k = (stack[b] = (stack[b] || 0) + 1) - 1;
     return { i, b, k, mid: j[0] >= lo && j[0] <= hi };

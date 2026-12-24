@@ -1,7 +1,7 @@
 /* New home page and past-prices pages. Everything sits under .v2 so the other pages keep their look. */
 .v2 h1, .v2 h2 { text-transform: none; letter-spacing: -.005em; text-wrap: balance; }
 .v2 h1 { font-size: clamp(46px, 7vw, 96px); line-height: .94; }
-.v2 .h1-sm { font-size: clamp(38px, 5vw, 64px); max-width: 20ch; }
+.v2 .h1-sm { font-size: clamp(38px, 5vw, 64px); max-width: 26ch; margin-bottom: 28px; }
 .v2 h2 { font-size: clamp(32px, 4vw, 52px); line-height: 1; }
 .v2 .btn { text-transform: none; letter-spacing: .01em; font-size: 20px; transition: background-color .15s, color .15s, transform .12s; }
 .v2 .btn:active { transform: translateY(2px); }
@@ -20,7 +20,7 @@
 .chips button:hover { border-color: var(--ink); }
 .chips button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
 .look-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 32px 56px; margin-top: 28px; align-items: start; }
-.half { font: 700 clamp(26px, 3vw, 38px)/1.1 var(--head); margin: 0 0 8px; max-width: 24ch; min-height: 2.2em; font-variant-numeric: tabular-nums; }
+.half { font: 700 clamp(26px, 3vw, 38px)/1.1 var(--head); margin: 0 0 8px; max-width: 32ch; min-height: 2.2em; text-wrap: balance; font-variant-numeric: tabular-nums; }
 .look-note { margin: 24px 0 0; max-width: 70ch; }
 .mini { font: 700 20px/1.2 var(--head) !important; }
 .recent ul, .bars, .others { list-style: none; margin: 8px 0 0; padding: 0; }
@@ -31,8 +31,8 @@
 
 /* Dots: --b is the price column, --k the height in the stack */
 .dots { margin-top: 20px; }
-.dots-plot { position: relative; height: 216px; container-type: size; border-bottom: 1px solid var(--ink); touch-action: pan-y; }
-.dots-plot > i { --step: min(12px, calc(204px / var(--peak))); position: absolute; left: 0; bottom: 2px; width: min(10px, 2.5cqw); height: min(10px, 2.5cqw, calc(var(--step) - 1px)); border-radius: 50%; background: #878782;
+.dots-plot { position: relative; height: 200px; container-type: size; border-bottom: 1px solid var(--ink); touch-action: pan-y; }
+.dots-plot > i { --step: min(22px, calc(100cqw / 36 + 1px), calc((100cqh - 12px) / var(--peak))); position: absolute; left: 0; bottom: 2px; width: min(20px, 2.5cqw, calc(var(--step) - 2px)); height: min(20px, 2.5cqw, calc(var(--step) - 2px)); border-radius: 50%; background: #878782;
   transform: translate(calc(var(--b) * 100cqw / 36), calc(var(--k) * var(--step) * -1)); }
 .dots-plot > i.m { background: var(--red); }
 .dots-plot > i.on { outline: 2px solid var(--ink); outline-offset: 1px; z-index: 1; }
@@ -94,6 +94,7 @@
 }
 @media (max-width: 640px) {
   .plist .w { display: none; }
+  .dots-plot { height: 150px; }
   .week { grid-template-columns: 1fr; border-left: 4px solid var(--ink); }
   .week::before { display: none; }
   .week li { padding: 8px 0 8px 20px; }
@@ -104,7 +105,7 @@
 /* Motion. Nothing here hides text: with motion off or unsupported, the page is simply already drawn. */
 @media (prefers-reduced-motion: no-preference) {
   .dots-plot > i { transition: transform .6s cubic-bezier(.2, .8, .2, 1), background-color .3s, opacity .25s; transition-delay: calc(var(--b) * 7ms); }
-  @keyframes drop { from { transform: translate(calc(var(--b) * 100cqw / 36), -216px); } }
+  @keyframes drop { from { transform: translate(calc(var(--b) * 100cqw / 36), -200px); } }
   .dots-plot > i:not(.new) { animation: drop .7s cubic-bezier(.3, .9, .3, 1) calc(var(--b) * 14ms) backwards; }
   @keyframes grow { from { transform: scaleX(0); } }
   @supports (animation-timeline: view()) {
