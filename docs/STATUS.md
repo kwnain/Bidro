@@ -76,10 +76,10 @@ Also before strangers (not friends): real privacy/terms text and a Quebec French
 - Next: Mohammed adds bidro.ca to Google Search Console and Bing Webmaster Tools and submits the sitemap. Then articles answering what contractors search for.
 - No Node on the laptop: test site changes by pushing a branch; Cloudflare builds it at BRANCH.bidro-cqj.pages.dev.
 
-## Toronto and Quebec (built 2026-12-25, on branch quebec-toronto, waiting for Mohammed's OK)
+## Toronto and Quebec (live 2026-12-25)
 - Reader: collector/opendata.py. Matching words: open_data in trades.yaml. Tests: test_opendata.py.
 - Live test into a throwaway copy: Quebec 1,217 open, Toronto about 40. Open jobs matched to a trade: 518 with federal.
-- Merging the branch to main is the switch: both sources go to customers at the next run, and the site wording changes with it.
+- Switched on for customers 2026-12-25. Welcome emails use both from now on; the first alert with them is Monday 2026-12-28. Check that run.
 - To switch one off again: status "off" in sources.yaml. Its jobs stop showing at once.
 - Limits: Quebec has one file a week (Monday morning, after our Monday email), so new jobs come Thursday. Quebec gives title and category only. Toronto gives no closing time and no link per job, so the email gives the number to search for. Jobs only pre-qualified firms can bid on are left out.
 - Past prices are still federal only.
