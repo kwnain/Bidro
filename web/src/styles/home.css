@@ -124,6 +124,7 @@
 .picks input:checked + span { background: var(--ink); border-color: var(--ink); color: #fff; }
 .picks input[type="checkbox"]:checked + span::before { content: ""; width: 6px; height: 11px; margin: -3px 10px 0 2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); flex: none; }
 .picks input:focus-visible + span { outline: 3px solid var(--red); outline-offset: 2px; }
+.su-more { display: none; }
 .su-panel { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 24px; background: var(--ink); color: #fff; padding: clamp(24px, 3vw, 32px); }
 .su-panel h2 { font-size: 32px; margin-bottom: 12px; }
 .su-panel p { margin: 0; }
@@ -161,7 +162,14 @@
 }
 @media (max-width: 640px) {
   .su-two { grid-template-columns: minmax(0, 1fr); }
-  .picks span { padding: 10px 13px; }
+  .picks { gap: 7px; }
+  .picks span { min-height: 44px; padding: 8px 11px; font-size: 15px; }
+  .picks.short[data-first="8"] label:nth-child(n+9):not(:has(:checked)), .picks.short[data-first="6"] label:nth-child(n+7):not(:has(:checked)) { display: none; }
+  .su-more:not([hidden]) { display: block; margin: 6px 0 0; padding: 10px 0; }
+  .su-hint { margin-bottom: 12px; }
+  .su-work { gap: 28px; }
+  .v2 .su-sub { font-size: 18px; }
+  .su-two .field { margin-bottom: 20px; }
   .plist .w { display: none; }
   .dots-plot { height: 150px; }
   .week { grid-template-columns: 1fr; border-left: 4px solid var(--ink); }

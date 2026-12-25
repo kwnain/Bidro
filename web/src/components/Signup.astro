@@ -10,7 +10,7 @@ const i = lang === "fr" ? 2 : 1;
 const address = import.meta.env.PUBLIC_MAILING_ADDRESS;
 const contact = address ? s.contact.replace(/\[[^\]]+\]/, address) : s.contact;
 const sold = Object.fromEntries(Object.entries(data.trades).map(([c, jobs]) => { const x = summary(jobs); return [c, [about(x.lo, lang), about(x.hi, lang)]]; }));
-const cfg = { sold, s: { open: s.open, open1: s.open1, open0: s.open0, sold: s.sold, range: s.range, more: s.more, btn: s.btn, busy: s.busy, err1: s.err1, err2: s.err2 } };
+const cfg = { sold, s: { open: s.open, open1: s.open1, open0: s.open0, sold: s.sold, range: s.range, more: s.more, more1: s.more1, btn: s.btn, busy: s.busy, err1: s.err1, err2: s.err2 } };
 ---
 <Base lang={lang} page="signup" title={s.title} desc={s.desc}>
   <section class="top">
@@ -28,13 +28,15 @@ const cfg = { sold, s: { open: s.open, open1: s.open1, open0: s.open0, sold: s.s
           <fieldset aria-describedby="e-trades">
             <legend>{s.trades}</legend>
             <p class="su-hint">{s.tradesHint}</p>
-            <div class="picks">{TRADES.map((t) => <label><input type="checkbox" name="trades" value={t[0]} data-name={t[i]} /><span>{t[i]}</span></label>)}</div>
+            <div class="picks" data-first="8">{TRADES.map((t) => <label><input type="checkbox" name="trades" value={t[0]} data-name={t[i]} /><span>{t[i]}</span></label>)}</div>
+            <button type="button" class="su-all su-more" hidden>{s.moreTrades.replace("{n}", TRADES.length - 8)}</button>
             <p class="su-err" id="e-trades" role="alert"></p>
           </fieldset>
           <fieldset aria-describedby="e-provinces">
             <legend>{s.provinces}</legend>
             <p class="su-hint">{s.provincesHint} <button type="button" class="su-all" id="all" data-on={s.all} data-off={s.none} hidden>{s.all}</button></p>
-            <div class="picks">{PROVINCES.map((p) => <label><input type="checkbox" name="provinces" value={p[0]} /><span>{p[i]}</span></label>)}</div>
+            <div class="picks" data-first="6">{PROVINCES.map((p) => <label><input type="checkbox" name="provinces" value={p[0]} /><span>{p[i]}</span></label>)}</div>
+            <button type="button" class="su-all su-more" hidden>{s.moreProvinces.replace("{n}", PROVINCES.length - 6)}</button>
             <p class="su-err" id="e-provinces" role="alert"></p>
           </fieldset>
         </div>
@@ -99,7 +101,7 @@ const cfg = { sold, s: { open: s.open, open1: s.open1, open0: s.open0, sold: s.s
         if (sold[c]) li.append(line("small", s.sold), line("span", fill(s.range, { lo: sold[c][0], hi: sold[c][1] })));
         ul.append(li);
       }
-      if (order.length > SHOW) { const li = line("li", fill(s.more, { n: order.length - SHOW })); li.className = "more"; ul.append(li); }
+      if (order.length > SHOW) { const x = order.length - SHOW, li = line("li", x === 1 ? s.more1 : fill(s.more, { n: x })); li.className = "more"; ul.append(li); }
     }
     function allLabel() { all.textContent = picked("provinces").length === boxes("provinces").length ? all.dataset.off! : all.dataset.on!; }
 
@@ -128,10 +130,21 @@ const cfg = { sold, s: { open: s.open, open1: s.open1, open0: s.open0, sold: s.s
       const name = (e.target as HTMLInputElement).name;
       if (ok[name] && $("e-" + name).textContent) check(name);
     });
+    // On phones, start with the common picks and a button for the rest (home.css, .short).
+    document.querySelectorAll<HTMLElement>(".picks[data-first]").forEach((box) => {
+      const btn = box.nextElementSibling as HTMLElement;
+      box.classList.add("short"); btn.hidden = false;
+      btn.addEventListener("click", () => {
+        const next = [...box.querySelectorAll<HTMLElement>("label")].find((l) => l.offsetParent === null);
+        box.classList.remove("short"); btn.hidden = true;
+        next?.querySelector("input")!.focus({ preventScroll: true });
+      });
+    });
     all.hidden = false;
     all.addEventListener("click", () => {
       const on = picked("provinces").length < boxes("provinces").length;
       boxes("provinces").forEach((b) => (b.checked = on));
+      if (on) $("e-provinces").parentElement!.querySelector<HTMLElement>(".su-more:not([hidden])")?.click();
       allLabel();
       if ($("e-provinces").textContent) check("provinces");
     });
