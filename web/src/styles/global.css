@@ -81,16 +81,11 @@ details[open] summary::after { content: "–"; }
 details p { margin: 10px 0 0; max-width: 46em; }
 
 /* Form */
-form.signup { max-width: 760px; margin-top: 32px; }
-.field { margin-bottom: 24px; }
-.field > label, fieldset legend { display: block; font: 700 15px var(--body); margin-bottom: 8px; }
-input[type="text"], input[type="email"], select { width: 100%; font: 400 17px var(--body); padding: 12px 14px; border: 2px solid var(--ink); border-radius: 0; background: #fff; }
-fieldset { border: 0; padding: 0; margin: 0 0 24px; }
-.choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0; border-top: 1px solid var(--line); }
-.choices label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 8px 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; cursor: pointer; }
-input[type="checkbox"], input[type="radio"] { width: 18px; height: 18px; accent-color: var(--red); margin-top: 2px; flex: none; }
-.consent { display: flex; gap: 12px; align-items: flex-start; padding: 16px; border: 2px solid var(--ink); }
-.error { color: var(--red); font-weight: 600; min-height: 1.5em; }
+.field { margin-bottom: 20px; }
+.field > label { display: block; font: 700 15px var(--body); margin-bottom: 8px; }
+input[type="text"], input[type="email"], select { width: 100%; font: 400 17px var(--body); min-height: 52px; padding: 12px 14px; border: 1px solid #85857f; border-radius: 0; background: #fff; color: var(--ink); }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; accent-color: var(--red); margin: 2px 0 0; flex: none; }
 
 /* Footer */
 .foot { border-top: 6px solid var(--ink); padding: 32px 0 48px; margin-top: 0; font-size: 14px; color: var(--grey); }

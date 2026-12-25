@@ -1,66 +1,173 @@
 ---
+// Trade and province first, with a live panel of what that trade has open and what it sold for. Details last.
 import Base from "../layouts/Base.astro";
-import { T, TRADES, PROVINCES, ROUTES } from "../i18n.js";
+import { T, TRADES, PROVINCES } from "../i18n.js";
+import { summary, about } from "../prices.js";
+import data from "../data/prices.json";
 const { lang } = Astro.props;
 const s = T[lang].signup;
 const i = lang === "fr" ? 2 : 1;
 const address = import.meta.env.PUBLIC_MAILING_ADDRESS;
 const contact = address ? s.contact.replace(/\[[^\]]+\]/, address) : s.contact;
+const sold = Object.fromEntries(Object.entries(data.trades).map(([c, jobs]) => { const x = summary(jobs); return [c, [about(x.lo, lang), about(x.hi, lang)]]; }));
+const cfg = { sold, s: { open: s.open, open1: s.open1, open0: s.open0, sold: s.sold, more: s.more, btn: s.btn, busy: s.busy, err1: s.err1, err2: s.err2 } };
 ---
 <Base lang={lang} page="signup" title={s.title} desc={s.desc}>
   <section class="top">
     <div class="wrap">
-      <h1>{s.h1}</h1>
-      <div class="form-grid">
-      <form class="signup" method="post" action="/api/signup" id="signup" novalidate>
-        <input type="hidden" name="form_version" value="2026-12-a" />
+      <h1 class="h1-sm su-h1">{s.h1}</h1>
+      <p class="lede su-sub">{s.sub}</p>
+      <form class="su" method="post" action="/api/signup" id="signup">
+        <input type="hidden" name="form_version" value="2026-12-b" />
         <input type="hidden" name="page_lang" value={lang} />
-        <input type="hidden" name="next" value={ROUTES.thanks[lang]} />
         <input type="hidden" name="consent_wording" value={s.consent} />
         <input type="hidden" name="attr" id="attr" value="" />
         <div style="position:absolute;left:-5000px" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off" /></div>
-        <div class="field"><label for="biz">{s.biz}</label><input id="biz" name="business_name" type="text" required maxlength="120" autocomplete="organization" /></div>
-        <div class="field"><label for="name">{s.name}</label><input id="name" name="contact_name" type="text" required maxlength="80" autocomplete="name" /></div>
-        <div class="field"><label for="email">{s.email}</label><input id="email" name="email" type="email" required maxlength="160" autocomplete="email" /></div>
-        <fieldset><legend>{s.trades}</legend>
-          <div class="choices">{TRADES.map((tr) => <label><input type="checkbox" name="trades" value={tr[0]} />{tr[i]}</label>)}</div>
-        </fieldset>
-        <fieldset><legend>{s.provinces}</legend>
-          <div class="choices">{PROVINCES.map((p) => <label><input type="checkbox" name="provinces" value={p[0]} />{p[i]}</label>)}</div>
-        </fieldset>
-        <div class="field"><label for="max">{s.max}</label>
-          <select id="max" name="max_dollars"><option value="">{s.maxNone}</option>{s.sizes.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>
-        <fieldset><legend>{s.language}</legend>
-          <div style="display:flex;gap:24px">
-            <label style="display:flex;gap:8px"><input type="radio" name="language" value="en" checked={lang === "en"} />English</label>
-            <label style="display:flex;gap:8px"><input type="radio" name="language" value="fr" checked={lang === "fr"} />Français</label>
+
+        <div class="su-work">
+          <fieldset aria-describedby="e-trades">
+            <legend>{s.trades}</legend>
+            <p class="su-hint">{s.tradesHint}</p>
+            <div class="picks">{TRADES.map((t) => <label><input type="checkbox" name="trades" value={t[0]} data-name={t[i]} /><span>{t[i]}</span></label>)}</div>
+            <p class="su-err" id="e-trades" role="alert"></p>
+          </fieldset>
+          <fieldset aria-describedby="e-provinces">
+            <legend>{s.provinces}</legend>
+            <p class="su-hint">{s.provincesHint} <button type="button" class="su-all" id="all" data-on={s.all} data-off={s.none} hidden>{s.all}</button></p>
+            <div class="picks">{PROVINCES.map((p) => <label><input type="checkbox" name="provinces" value={p[0]} /><span>{p[i]}</span></label>)}</div>
+            <p class="su-err" id="e-provinces" role="alert"></p>
+          </fieldset>
+        </div>
+
+        <aside class="su-panel">
+          <h2>{s.panelTitle}</h2>
+          <p id="empty">{s.panelEmpty}</p>
+          <ul id="found" aria-live="polite"></ul>
+          <ol>{s.next.map((x) => <li>{x}</li>)}</ol>
+        </aside>
+
+        <fieldset class="su-you">
+          <legend>{s.you}</legend>
+          <div class="su-two">
+            <div class="field"><label for="biz">{s.biz}</label><input id="biz" name="business_name" type="text" required maxlength="120" autocomplete="organization" aria-describedby="e-business_name" /><p class="su-err" id="e-business_name"></p></div>
+            <div class="field"><label for="name">{s.name}</label><input id="name" name="contact_name" type="text" required maxlength="80" autocomplete="name" aria-describedby="e-contact_name" /><p class="su-err" id="e-contact_name"></p></div>
           </div>
+          <div class="field"><label for="email">{s.email}</label><input id="email" name="email" type="email" required maxlength="160" autocomplete="email" aria-describedby="e-email" /><p class="su-err" id="e-email"></p></div>
+          <div class="su-two">
+            <div class="field"><label for="max">{s.max}</label>
+              <select id="max" name="max_dollars"><option value="">{s.maxNone}</option>{s.sizes.map(([v, l]) => <option value={v}>{l}</option>)}</select></div>
+            <div class="field" role="group" aria-labelledby="lang-l"><span class="su-l" id="lang-l">{s.language}</span>
+              <div class="picks">
+                <label lang="en"><input type="radio" name="language" value="en" checked={lang === "en"} /><span>English</span></label>
+                <label lang="fr"><input type="radio" name="language" value="fr" checked={lang === "fr"} /><span>Français</span></label>
+              </div></div>
+          </div>
+          <label class="consent"><input type="checkbox" name="consent" value="yes" required aria-describedby="e-consent" /><span>{s.consent}</span></label>
+          <p class="su-err" id="e-consent"></p>
+          <button class="btn red su-go" type="submit" id="go">{s.btn}</button>
+          <p class="su-err" id="err" role="alert"></p>
+          <p class="muted small">{contact}</p>
         </fieldset>
-        <label class="consent"><input type="checkbox" name="consent" value="yes" required /><span>{s.consent}</span></label>
-        <p class="muted small">{contact}</p>
-        <p class="error" id="err" role="alert"></p>
-        <button class="btn red" type="submit">{s.btn}</button>
       </form>
-      <aside class="next"><h2>{s.nextTitle}</h2><ol>{s.next.map((x) => <li>{x}</li>)}</ol></aside>
-      </div>
     </div>
   </section>
-  <script define:vars={{ msg: s.errPick, back: { 1: s.err1, 2: s.err2 } }}>
-    const code = new URLSearchParams(location.search).get("error");
-    if (back[code]) { const e = document.getElementById("err"); e.textContent = back[code]; e.scrollIntoView({ block: "center" }); }
-    // Coming from a trade's prices: tick that trade already.
-    const from = new URLSearchParams(location.search).get("trade");
-    document.querySelectorAll('input[name="trades"]').forEach((b) => { if (b.value === from) b.checked = true; });
-    document.getElementById("signup").addEventListener("submit", (e) => {
-      const f = e.target;
-      try { document.getElementById("attr").value = localStorage.getItem("bidro_src") || ""; } catch (x) {}
-      const pickedTrade = f.querySelector('input[name="trades"]:checked');
-      const pickedProv = f.querySelector('input[name="provinces"]:checked');
-      if (!f.checkValidity() || !pickedTrade || !pickedProv) {
-        e.preventDefault();
-        document.getElementById("err").textContent = !pickedTrade || !pickedProv ? msg : "";
-        f.reportValidity();
+  <script type="application/json" id="su-data" is:inline set:html={JSON.stringify({ ...cfg, need: s.need }).replace(/</g, "\\u003c")} />
+  <script>
+    const { sold, s, need } = JSON.parse(document.getElementById("su-data")!.textContent!);
+    const $ = (id: string) => document.getElementById(id)!;
+    const form = $("signup") as HTMLFormElement, go = $("go") as HTMLButtonElement, all = $("all");
+    const boxes = (name: string) => [...form.querySelectorAll<HTMLInputElement>(`input[name="${name}"]`)];
+    const picked = (name: string) => boxes(name).filter((b) => b.checked);
+    const fill = (t: string, v: Record<string, any>) => t.replace(/\{(\w+)\}/g, (_, k) => v[k]);
+    form.noValidate = true; // we show our own messages, next to each question
+    let open: Record<string, { all: number }> | null = null;
+
+    // The panel: one line per trade picked, the newest pick first
+    const order: string[] = [];
+    const SHOW = 3;
+    function panel() {
+      const on = picked("trades").map((b) => b.value);
+      on.forEach((c) => { if (!order.includes(c)) order.unshift(c); });
+      for (let x = order.length - 1; x >= 0; x--) if (!on.includes(order[x])) order.splice(x, 1);
+      $("empty").hidden = order.length > 0;
+      const ul = $("found"); ul.textContent = "";
+      const line = (tag: string, text: string) => { const e = document.createElement(tag); e.textContent = text; return e; };
+      for (const c of order.slice(0, SHOW)) {
+        const li = document.createElement("li");
+        li.append(line("b", form.querySelector<HTMLElement>(`input[value="${c}"]`)!.dataset.name!));
+        if (open) { const n = open[c]?.all || 0; li.append(line("span", n === 0 ? s.open0 : n === 1 ? s.open1 : fill(s.open, { n }))); }
+        if (sold[c]) li.append(line("small", fill(s.sold, { lo: sold[c][0], hi: sold[c][1] })));
+        ul.append(li);
       }
+      if (order.length > SHOW) { const li = line("li", fill(s.more, { n: order.length - SHOW })); li.className = "more"; ul.append(li); }
+    }
+    function allLabel() { all.textContent = picked("provinces").length === boxes("provinces").length ? all.dataset.off! : all.dataset.on!; }
+
+    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+    const ok: Record<string, () => boolean> = {
+      trades: () => picked("trades").length > 0,
+      provinces: () => picked("provinces").length > 0,
+      business_name: () => !!($("biz") as HTMLInputElement).value.trim(),
+      contact_name: () => !!($("name") as HTMLInputElement).value.trim(),
+      email: () => EMAIL.test(($("email") as HTMLInputElement).value.trim()),
+      consent: () => picked("consent").length > 0,
+    };
+    function check(name: string) {
+      const good = ok[name]();
+      $("e-" + name).textContent = good ? "" : need[name];
+      boxes(name).forEach((b) => (good ? b.removeAttribute("aria-invalid") : b.setAttribute("aria-invalid", "true")));
+      return good;
+    }
+
+    form.addEventListener("change", (e) => {
+      const name = (e.target as HTMLInputElement).name;
+      if (name === "trades") panel();
+      if (name === "provinces") allLabel();
     });
+    form.addEventListener("input", (e) => {
+      const name = (e.target as HTMLInputElement).name;
+      if (ok[name] && $("e-" + name).textContent) check(name);
+    });
+    all.hidden = false;
+    all.addEventListener("click", () => {
+      const on = picked("provinces").length < boxes("provinces").length;
+      boxes("provinces").forEach((b) => (b.checked = on));
+      allLabel();
+      if ($("e-provinces").textContent) check("provinces");
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (go.disabled) return;
+      $("err").textContent = "";
+      const bad = Object.keys(ok).filter((n) => !check(n));
+      if (bad.length) {
+        const first = boxes(bad[0])[0];
+        first.focus({ preventScroll: true });
+        (first.closest("fieldset:not(.su-you), .field, .consent") || first).scrollIntoView({ block: "center" });
+        return;
+      }
+      try { ($("attr") as HTMLInputElement).value = localStorage.getItem("bidro_src") || ""; } catch (x) {}
+      go.disabled = true; go.textContent = s.busy;
+      let problem = s.err2;
+      try {
+        // Sent from here so nothing typed is lost if it fails. The server answers by sending us to the next page.
+        const res = await fetch(form.action, { method: "POST", body: new FormData(form) });
+        const code = new URL(res.url).searchParams.get("error");
+        if (res.ok && res.redirected && !code) { location.href = res.url; return; }
+        if (code === "1") problem = s.err1;
+      } catch (x) {}
+      $("err").textContent = problem;
+      go.disabled = false; go.textContent = s.btn;
+    });
+
+    const q = new URLSearchParams(location.search);
+    // Coming from a trade's prices: that trade is already picked.
+    boxes("trades").forEach((b) => { if (b.value === q.get("trade")) b.checked = true; });
+    const back = q.get("error") === "1" ? s.err1 : q.get("error") === "2" ? s.err2 : "";
+    if (back) { $("err").textContent = back; $("err").scrollIntoView({ block: "center" }); }
+    // The browser may bring back earlier picks, or this page as it was left, after "Back".
+    addEventListener("pageshow", () => { go.disabled = false; go.textContent = s.btn; panel(); allLabel(); });
+    fetch("/api/stats").then((r) => (r.ok ? r.json() : null)).then((d) => { if (d && d.trades) { open = d.trades; panel(); } }).catch(() => {});
   </script>
 </Base>
