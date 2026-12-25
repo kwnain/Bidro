@@ -57,6 +57,11 @@ TEXT = {
         "unsub": "Unsubscribe",
         "why": "You get this because you signed up at bidro.ca.",
         "credit": "Contains information licensed under the Open Government Licence - Canada.",
+        "credit_more": {
+            "toronto_bids": "Contains information licensed under the Open Government Licence - Toronto.",
+            "seao": "Quebec tenders: SEAO open data on Données Québec, licence CC BY 4.0 (creativecommons.org/licenses/by/4.0), sorted and shortened by Bidro."},
+        "in_french": "Posting in French",
+        "toronto_find": "On the city's page, search for {ref}",
         "ref_head": "Know another contractor who'd want these?",
         "ref_body": "Send them your link. It's free for them too:",
         "date_fmt": "%b %-d",
@@ -110,6 +115,11 @@ TEXT = {
         "unsub": "Se désabonner",
         "why": "Vous recevez ce courriel parce que vous vous êtes inscrit sur bidro.ca.",
         "credit": "Contient des renseignements autorisés sous la Licence du gouvernement ouvert - Canada.",
+        "credit_more": {
+            "toronto_bids": "Contient des renseignements visés par la Licence du gouvernement ouvert - Toronto.",
+            "seao": "Appels d'offres du Québec : SEAO, données ouvertes sur Données Québec, licence CC BY 4.0 (creativecommons.org/licenses/by/4.0), triés et abrégés par Bidro."},
+        "in_english": "Avis en anglais",
+        "toronto_find": "Sur la page de la Ville, cherchez {ref}",
         "ref_head": "Vous connaissez un autre entrepreneur que ça intéresserait?",
         "ref_body": "Envoyez-lui votre lien. C'est gratuit pour lui aussi :",
         "date_fmt": "%Y-%m-%d",
@@ -153,13 +163,14 @@ def fmt_datetime(iso, lang, today=None):
     if not iso:
         return "?"
     d = datetime.fromisoformat(iso)
+    timed = len(iso) > 10  # Toronto gives the day only; never invent an hour
     if lang == "fr":
         days = ["lun.", "mar.", "mer.", "jeu.", "ven.", "sam.", "dim."]
         t = f"{d.hour} h" + (f" {d.minute:02d}" if d.minute else "")
-        return f"{days[d.weekday()]} {fmt_date(iso, lang, today)}, {t}"
+        return f"{days[d.weekday()]} {fmt_date(iso, lang, today)}" + (f", {t}" if timed else "")
     h = d.hour % 12 or 12
     t = f"{h}" + (f":{d.minute:02d}" if d.minute else "") + (" AM" if d.hour < 12 else " PM")
-    return d.strftime("%a ") + fmt_date(iso, lang, today) + ", " + t
+    return d.strftime("%a ") + fmt_date(iso, lang, today) + (", " + t if timed else "")
 
 
 def can_send_to(address, phase5_ready=None):
@@ -303,7 +314,14 @@ def build_alert(business, prefs, matches, lang="en", site_url="http://localhost:
             urgent = days is not None and days <= 7
             who = " · ".join(x for x in [t["buyer"], t.get("reference") or t.get("solicitation_number")] if x)
             summary = (t.get("description") or "")[:240]
-            flags = "".join(_pill(f[0], f[1]) for f in t.get("flags", []))
+            tips = list(t.get("flags", []))
+            if lang == "en" and t.get("language") == "fr":
+                tips.append((s["in_french"], "warn"))
+            if lang == "fr" and t.get("source_id") == "toronto_bids":
+                tips.append((s["in_english"], "warn"))
+            if t.get("source_id") == "toronto_bids":  # the city's open data has no link per job
+                tips.append((s["toronto_find"].format(ref=t["source_ref"]), "grey"))
+            flags = "".join(_pill(f[0], f[1]) for f in tips)
             if t.get("addenda_count"):
                 flags += _pill(s["addenda"].format(n=t["addenda_count"]), "warn")
             border = f"border-top:1px solid {LINE};" if i else ""
@@ -332,11 +350,13 @@ def build_alert(business, prefs, matches, lang="en", site_url="http://localhost:
             past = t.get("past")
             past_txt = (s["past_head"].format(lo=_money(past["lo"], lang), hi=_money(past["hi"], lang)) + ". "
                         + past_detail(past, s, lang) + (" " + won_line(past, s) if won_line(past, s) else "")) if past else s["no_past"]
-            parts_text += [t["title"], who, f'{s["closes"]} {closes} {left_txt}'.strip(), summary, ours,
+            parts_text += [t["title"], who, f'{s["closes"]} {closes} {left_txt}'.strip(), summary, *(f[0] for f in tips), ours,
                            f'{s["past"]}: {past_txt}', f'{s["check"]}: {check}',
                            f'{s["help"]}: {site_url}/a/{token}/help', f'{s["open"]}: {t["posting_url"]}',
                            f'{s["notme"]}: {site_url}/a/{token}/not-for-me', ""]
 
+    used = {m["tender"].get("source_id") for m in matches}
+    credit = " ".join([s["credit"], *(line for src, line in s["credit_more"].items() if src in used)])
     unsub = f'{site_url}/u/{business["unsubscribe_token"]}'
     # No settings page yet: the link opens an email to us (it reaches Mohammed's inbox).
     subj = ("Modifier mes appels d'offres" if lang == "fr" else "Change my matches") + " (" + str(business.get("business_name", ""))[:60] + ")"
@@ -357,7 +377,7 @@ def build_alert(business, prefs, matches, lang="en", site_url="http://localhost:
     footer = (f'<tr><td style="padding:18px 28px 26px;border-top:1px solid {LINE};font:12px/1.6 Arial,Helvetica,sans-serif;color:{GREY}">'
               f'{s["why"]} <a href="{html.escape(change)}" style="color:{GREY}">{s["change"]}</a> · '
               f'<a href="{html.escape(unsub)}" style="color:{GREY}">{s["unsub"]}</a><br>'
-              f'Bidro · {html.escape(mailing_address or "[mailing address]")}<br>{s["fine"]}<br>{s["credit"]}</td></tr>')
+              f'Bidro · {html.escape(mailing_address or "[mailing address]")}<br>{s["fine"]}<br>{html.escape(credit)}</td></tr>')
     header = (f'<tr><td style="background:{INK};padding:18px 28px">'
               f'<span style="font:800 24px Arial,Helvetica,sans-serif;letter-spacing:.04em;color:#ffffff">BIDRO</span>'
               f'<span style="font:800 24px Arial,Helvetica,sans-serif;color:{RED}">.</span></td></tr>'
@@ -376,7 +396,7 @@ def build_alert(business, prefs, matches, lang="en", site_url="http://localhost:
     parts_text += [s["call_head"], s["call_body"] + (f" {booking_url}" if booking_url else ""),
                    *([f'{s["ref_head"]} {s["ref_body"]} {ref_link}'] if code else []),
                    f'{s["change"]}: {change}', f'{s["unsub"]}: {unsub}',
-                   f'Bidro, {mailing_address or "[mailing address]"}. {s["why"]}', s["fine"], s["credit"]]
+                   f'Bidro, {mailing_address or "[mailing address]"}. {s["why"]}', s["fine"], credit]
     return {"subject": subject, "preview": preview, "html": body, "text": "\n".join(parts_text),
             "list_unsubscribe": unsub}
 

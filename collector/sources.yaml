@@ -26,17 +26,19 @@
 
 - id: seao
   name: SEAO (Quebec)
-  url: ""   # to confirm
+  url: https://www.donneesquebec.ca/recherche/dataset/systeme-electronique-dappel-doffres-seao
+  file_url: https://www.donneesquebec.ca/recherche/api/3/action/package_show?id=systeme-electronique-dappel-doffres-seao
   method: open_data
-  status: "off"
+  status: "on"
   credit_line: "Source : SEAO, données ouvertes, licence CC BY 4.0."
-  terms_note: CC BY 4.0, credit required. Phase 8.
+  terms_note: CC BY 4.0, credit required. One file a week, added Monday morning, so new jobs show up in the Thursday email.
 
 - id: toronto_bids
   name: City of Toronto open solicitations
   url: https://open.toronto.ca/dataset/tobids-all-open-solicitations/
+  file_url: https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/434c2d91-1736-432a-a69f-d5b3890f239f/resource/4be43731-78b7-4147-99a7-43b40b4f7257/download/all-solicitations.json
   method: open_data
-  status: "off"   # allowed, but the collector can't read it yet
+  status: "on"
   credit_line: "Contains information licensed under the Open Government Licence - Toronto."
   terms_note: Open Government Licence - Toronto, updated daily. Holds old rows too, so filter on Submission Deadline.
 

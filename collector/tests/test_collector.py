@@ -199,6 +199,7 @@ def _nightly_setup(tmp_path, monkeypatch, sent):
     tender_csv = (Path(__file__).parent / "fixtures" / "canadabuys_synthetic.csv").read_text(encoding="utf-8")
     monkeypatch.setattr(canadabuys, "download", lambda url, timeout=120: AWARDS.read_text(encoding="utf-8")
                         if "award" in url.lower() else tender_csv)
+    monkeypatch.setattr(cli.opendata, "READERS", {})  # Toronto and Quebec have their own tests
     monkeypatch.setattr(emailer, "resend_send", lambda to, *a, **k: sent.append(to) or {"id": "r1"})
 
 

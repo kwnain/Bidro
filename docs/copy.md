@@ -8,7 +8,7 @@ Final wording for the website and emails, in English and French, for Claude Code
 
 **Promises this copy keeps honest:**
 
-- It never claims coverage Bidro doesn't have. At launch that is federal tenders only (Quebec's SEAO is still off), with more provinces added as permissions come in.
+- It never claims coverage Bidro doesn't have. Since December 2026 that is federal tenders, Quebec's SEAO and the City of Toronto, with more provinces added as permissions come in.
 - It never promises wins, only complete, on-time bids.
 - The customer always sets their own price and submits the bid.
 - The French needs one read by a fluent Quebec French speaker before launch.
@@ -47,7 +47,7 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 
 **Bid help button:** See how bid help works
 
-**Coverage line:** We watch federal public tenders today, and add provinces and cities as their sites allow it.
+**Coverage line:** Bidro covers federal tenders across Canada, public tenders in Quebec and City of Toronto tenders today. More provinces and cities come next, as their sites allow it.
 
 **Footer line:** Bidro is an independent service. We aren't part of any government or tender site. Every match links to the official posting.
 
@@ -79,7 +79,7 @@ Write like a bid coordinator talking to a contractor on site: short sentences, p
 
 **Bouton :** Voir comment fonctionne l'aide aux soumissions
 
-**Ligne de couverture :** Nous suivons aujourd'hui les appels d'offres fédéraux, et nous ajoutons des provinces et des villes au fur et à mesure que leurs sites le permettent.
+**Ligne de couverture :** Bidro couvre aujourd'hui les appels d'offres fédéraux partout au Canada, les appels d'offres publics du Québec et ceux de la Ville de Toronto. D'autres provinces et villes suivront, selon ce que leurs sites permettent.
 
 **Pied de page :** Bidro est un service indépendant, sans lien avec un gouvernement ou un site d'appels d'offres. Chaque résultat renvoie à l'avis officiel.
 
@@ -227,7 +227,7 @@ Neither version names Cycom or any client.
 
 **Do you price the job for me?** No. You know your costs and your margins. We handle everything else in the bid.
 
-**Which tender sites do you watch?** Federal tenders today, from CanadaBuys, the Government of Canada's official tender site. We add provinces and cities as their sites allow us to.
+**Which tender sites do you watch?** Three today: CanadaBuys for federal tenders across Canada, SEAO for public tenders in Quebec, and the City of Toronto's open data. Quebec postings are in French. We add more provinces and cities as their sites allow us to.
 
 **Do I still need to register with the buyer?** Yes. Most buyers need you to register on their own site to download documents and submit. Every match links to the official posting.
 
@@ -243,7 +243,7 @@ Neither version names Cycom or any client.
 
 **Fixez-vous le prix à ma place?** Non. Vous connaissez vos coûts et vos marges. Nous nous occupons du reste de la soumission.
 
-**Quels sites suivez-vous?** Les appels d'offres fédéraux pour l'instant, à partir d'AchatsCanada, le site officiel du gouvernement du Canada. Nous ajoutons des provinces et des villes quand leurs sites le permettent.
+**Quels sites suivez-vous?** Trois pour l'instant : AchatsCanada pour les appels d'offres fédéraux partout au Canada, le SEAO pour les appels d'offres publics du Québec et les données ouvertes de la Ville de Toronto. Les avis de Toronto sont en anglais. Nous ajoutons d'autres provinces et villes quand leurs sites le permettent.
 
 **Dois-je quand même m'inscrire auprès de l'acheteur?** Oui. La plupart des acheteurs demandent une inscription sur leur propre site pour télécharger les documents et soumissionner. Chaque appel d'offres renvoie à l'avis officiel.
 

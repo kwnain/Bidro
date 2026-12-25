@@ -18,7 +18,7 @@ from pathlib import Path
 
 import yaml
 
-from . import canadabuys, db, matcher
+from . import canadabuys, db, matcher, opendata
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = Path(os.environ.get("BIDRO_DATA", ROOT / "data"))
@@ -66,6 +66,9 @@ def cmd_run(args):
             counts[db.upsert_tender(con, t)] += 1
         con.execute("update sources set last_success_at=?, last_error=null where id=?", (db.now(), src["id"]))
         con.commit()
+        for s in [] if args.file else _open_data_on(sources):
+            print(f"Reading {s['name']}")
+            opendata.collect(con, s, counts)
         db.finish_run(con, run, "ok", counts["new"], counts["updated"])
     except Exception as e:  # record and re-raise so the nightly log shows it
         db.finish_run(con, run, "failed", counts["new"], counts["updated"], [str(e)])
@@ -304,6 +307,8 @@ def cmd_nightly(args):
     def collect():
         _collect_tenders(con, tsrc, counts)
     step("tenders", collect)
+    for src in _open_data_on(sources):
+        step(src["id"], lambda: opendata.collect(con, src, counts))
 
     asrc = next(s for s in sources if s["id"] == "canadabuys_awards")
 
@@ -322,7 +327,7 @@ def cmd_nightly(args):
         step("signups down", lambda: supa.pull_businesses(con))
         step("answers down", lambda: supa.pull_responses(con))
 
-    step("welcomes", lambda: do_welcomes(con, date.today(), online, tsrc))
+    step("welcomes", lambda: do_welcomes(con, date.today(), online, tsrc, _open_data_on(sources)))
     if online:
         step("site numbers", lambda: _push_stats(con, date.today()))
 
@@ -370,6 +375,11 @@ def _collect_tenders(con, tsrc, counts=None):
     return counts
 
 
+def _open_data_on(sources):
+    """The open-data sources besides CanadaBuys that are switched on (Toronto, Quebec)."""
+    return [s for s in sources if s["id"] in opendata.READERS and s["status"] == "on"]
+
+
 def _tenders_fresh(con, tsrc, hours=20):
     row = con.execute("select last_success_at from sources where id=?", (tsrc["id"],)).fetchone()
     if not row or not row["last_success_at"]:
@@ -380,7 +390,7 @@ def _tenders_fresh(con, tsrc, hours=20):
     return datetime.now(timezone.utc) - last < timedelta(hours=hours)
 
 
-def do_welcomes(con, today, online, tsrc):
+def do_welcomes(con, today, online, tsrc, more=()):
     """Send each new signup its welcome email: the tenders open right now that fit them.
 
     A signup is new until it has a sent welcome or alert, in the local file and (when online) in Supabase.
@@ -400,6 +410,13 @@ def do_welcomes(con, today, online, tsrc):
         return 0
     if not _tenders_fresh(con, tsrc):
         _collect_tenders(con, tsrc)
+    for src in more:
+        if not _tenders_fresh(con, src):
+            try:
+                opendata.collect(con, src)
+            except Exception as e:  # the welcome still goes out, with what was read last time
+                con.rollback()
+                print(f"[{src['id']}] failed: {e}")
     hook = None
     if online:
         hook = lambda b, day, subject, n, rid, status: supa.record_send(
@@ -485,7 +502,7 @@ def cmd_welcome(args):
     con = db.connect(DB_PATH)
     db.sync_sources(con, sources)
     tsrc = next(s for s in sources if s["id"] == "canadabuys_tenders")
-    do_welcomes(con, date.today(), supa.configured(), tsrc)
+    do_welcomes(con, date.today(), supa.configured(), tsrc, _open_data_on(sources))
     return 0
 
 

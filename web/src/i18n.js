@@ -50,7 +50,7 @@ export const T = {
     lang: "en", other: "fr", otherLabel: "Français",
     nav: { prices: "Past prices", how: "How it works", help: "Bid help", faq: "Questions", signup: "Get free matches" },
     footer: "Bidro is an independent service. We aren't part of any government or tender site. Every match links to the official posting.",
-    credit: "Federal tender data contains information licensed under the Open Government Licence - Canada.",
+    credit: "Contains information licensed under the Open Government Licence - Canada and the Open Government Licence - Toronto. Quebec tenders: SEAO open data on Données Québec, licence CC BY 4.0, sorted and shortened by Bidro.",
     home: {
       title: "Bidro | Government jobs for your trade, and what they sold for",
       desc: "See what federal contracts in your trade sold for, then get new government tenders that fit by email. Free, every Monday and Thursday.",
@@ -58,7 +58,7 @@ export const T = {
     seePrices: "See past prices in your trade",
     how: {
       title: "How Bidro works", desc: "Tell Bidro your trades and provinces. Matching government tenders arrive Monday and Thursday by 6 a.m., free, with past prices when published.", h1: "How Bidro works",
-      lede: "You tell us your work once. We read the federal tenders and email you the ones that fit. Bidding is always your call.",
+      lede: "You tell us your work once. We read the federal, Quebec and City of Toronto tenders and email you the ones that fit. Bidding is always your call.",
       parts: ["Once", "Every Monday and Thursday", "If you want help with a bid"],
       steps: [
         ["Sign up free.", "Tell us your trades, the areas you work in and the size of job you want."],
@@ -99,7 +99,7 @@ export const T = {
         ["Where does the federal government post its tenders?", "On CanadaBuys, at canadabuys.canada.ca. Anyone can read it for free. Bidro checks it for you and sends only the ones that fit your work."],
         ["Why is it free?", "The matches bring businesses to us. We earn money when a business wants help with a bid. You never have to buy anything to keep getting matches."],
         ["Do you price the job for me?", "No. You know your costs and your margins. We handle everything else in the bid."],
-        ["Which tender sites do you watch?", "Federal tenders today, from CanadaBuys, the Government of Canada's official tender site. We add provinces and cities as their sites allow us to."],
+        ["Which tender sites do you watch?", "Three today: CanadaBuys for federal tenders across Canada, SEAO for public tenders in Quebec, and the City of Toronto's open data. Quebec postings are in French. We add more provinces and cities as their sites allow us to."],
         ["Do I still need to register with the buyer?", "Yes. Most buyers need you to register on their own site to download documents and submit. Every match links to the official posting."],
         ["Can I get matches in French?", "Yes. Pick French when you sign up, or email hello@bidro.ca to switch."],
         ["How do I stop the emails?", "Click unsubscribe at the bottom of any email. It works in one click."],
@@ -174,7 +174,7 @@ export const T = {
       liveAll: "{n} open government jobs right now that a small contractor could bid on.",
       liveTrade: "{n} open government jobs for {trade} right now.",
       liveOn: "{n} of them are in Ontario or open to all of Canada.",
-      sub: "Bidro reads every new federal tender for you and emails the ones that fit your trade and area every Monday and Thursday by 6 a.m., with what similar jobs sold for before.",
+      sub: "Bidro reads new federal, Quebec and City of Toronto tenders for you and emails the ones that fit your trade and area every Monday and Thursday by 6 a.m., with what similar jobs sold for before.",
       cta: "Get my free matches", under: "Free. No card. Unsubscribe in one click.",
       pointsTitle: "Why contractors use it",
       points: [
@@ -184,7 +184,7 @@ export const T = {
         ["Help if you want it", "Bid help is quoted per project. The alerts stay free either way."]],
       tableTitle: "Open right now, by trade",
       tableLink: "Pick a trade to see what past contracts sold for.",
-      tableNote: "Federal tenders still open for at least 3 business days. Updated every Monday and Thursday.",
+      tableNote: "Federal, Quebec and City of Toronto tenders still open for at least 3 business days. Updated every Monday and Thursday.",
       asOf: "Counted on {d}.",
       colTrade: "Trade", colAll: "Across Canada", colOn: "Ontario or Canada-wide",
       bottom: "Your first email comes within the hour, with the jobs open right now.",
@@ -194,7 +194,7 @@ export const T = {
     lang: "fr", other: "en", otherLabel: "English",
     nav: { prices: "Prix passés", how: "Comment ça marche", help: "Aide aux soumissions", faq: "Questions", signup: "Inscription gratuite" },
     footer: "Bidro est un service indépendant, sans lien avec un gouvernement ou un site d'appels d'offres. Chaque résultat renvoie à l'avis officiel.",
-    credit: "Les données fédérales contiennent des renseignements visés par la Licence du gouvernement ouvert - Canada.",
+    credit: "Contient des renseignements visés par la Licence du gouvernement ouvert - Canada et la Licence du gouvernement ouvert - Toronto. Appels d'offres du Québec : SEAO, données ouvertes sur Données Québec, licence CC BY 4.0, triés et abrégés par Bidro.",
     home: {
       title: "Bidro | Les contrats publics de votre métier, et leur prix",
       desc: "Voyez le prix des contrats fédéraux dans votre métier, puis recevez les nouveaux appels d'offres par courriel. Gratuit, le lundi et le jeudi.",
@@ -202,7 +202,7 @@ export const T = {
     seePrices: "Voir les prix passés de votre métier",
     how: {
       title: "Comment fonctionne Bidro", desc: "Indiquez vos métiers et vos provinces. Les appels d'offres publics qui vous conviennent arrivent le lundi et le jeudi avant 6 h, gratuitement.", h1: "Comment fonctionne Bidro",
-      lede: "Vous décrivez votre travail une seule fois. Nous lisons les appels d'offres fédéraux et vous envoyons ceux qui conviennent. Soumissionner reste toujours votre choix.",
+      lede: "Vous décrivez votre travail une seule fois. Nous lisons les appels d'offres du fédéral, du Québec et de la Ville de Toronto et vous envoyons ceux qui conviennent. Soumissionner reste toujours votre choix.",
       parts: ["Une seule fois", "Chaque lundi et jeudi", "Si vous voulez de l'aide"],
       steps: [
         ["Inscrivez-vous gratuitement.", "Indiquez vos métiers, vos régions et la taille des contrats qui vous intéressent."],
@@ -243,7 +243,7 @@ export const T = {
         ["Où le gouvernement fédéral publie-t-il ses appels d'offres?", "Sur AchatsCanada, à achatscanada.canada.ca. Tout le monde peut le consulter gratuitement. Bidro le vérifie pour vous et vous envoie seulement ce qui convient à votre travail."],
         ["Pourquoi est-ce gratuit?", "Les appels d'offres nous font connaître des entreprises. Nous sommes payés quand une entreprise veut de l'aide pour une soumission. Vous n'avez jamais rien à acheter pour continuer à recevoir vos appels d'offres."],
         ["Fixez-vous le prix à ma place?", "Non. Vous connaissez vos coûts et vos marges. Nous nous occupons du reste de la soumission."],
-        ["Quels sites suivez-vous?", "Les appels d'offres fédéraux pour l'instant, à partir d'AchatsCanada, le site officiel du gouvernement du Canada. Nous ajoutons des provinces et des villes quand leurs sites le permettent."],
+        ["Quels sites suivez-vous?", "Trois pour l'instant : AchatsCanada pour les appels d'offres fédéraux partout au Canada, le SEAO pour les appels d'offres publics du Québec et les données ouvertes de la Ville de Toronto. Les avis de Toronto sont en anglais. Nous ajoutons d'autres provinces et villes quand leurs sites le permettent."],
         ["Dois-je quand même m'inscrire auprès de l'acheteur?", "Oui. La plupart des acheteurs demandent une inscription sur leur propre site pour télécharger les documents et soumissionner. Chaque appel d'offres renvoie à l'avis officiel."],
         ["Puis-je recevoir les courriels en français?", "Oui. Choisissez le français à l'inscription, ou écrivez à hello@bidro.ca pour changer."],
         ["Comment arrêter les courriels?", "Cliquez sur « Se désabonner » au bas de n'importe quel courriel. Ça fonctionne en un clic."],
@@ -318,7 +318,7 @@ export const T = {
       liveAll: "{n} appels d'offres publics ouverts en ce moment, à la portée d'un petit entrepreneur.",
       liveTrade: "{n} appels d'offres publics ouverts en ce moment en {trade}.",
       liveOn: "{n} d'entre eux sont en Ontario ou ouverts à tout le Canada.",
-      sub: "Bidro lit pour vous chaque nouvel appel d'offres fédéral et vous envoie ceux qui correspondent à votre métier et à votre région chaque lundi et jeudi avant 6 h, avec les prix obtenus pour des contrats semblables.",
+      sub: "Bidro lit pour vous les nouveaux appels d'offres du fédéral, du Québec et de la Ville de Toronto et vous envoie ceux qui correspondent à votre métier et à votre région chaque lundi et jeudi avant 6 h, avec les prix obtenus pour des contrats semblables.",
       cta: "Recevoir mes appels d'offres", under: "Gratuit. Sans carte. Désabonnement en un clic.",
       pointsTitle: "Pourquoi les entrepreneurs l'utilisent",
       points: [
@@ -328,7 +328,7 @@ export const T = {
         ["De l'aide au besoin", "L'aide aux soumissions est offerte sur soumission pour chaque projet. Les alertes restent gratuites."]],
       tableTitle: "Ouverts en ce moment, par métier",
       tableLink: "Choisissez un métier pour voir le prix des contrats passés.",
-      tableNote: "Appels d'offres fédéraux encore ouverts pendant au moins 3 jours ouvrables. Mis à jour chaque lundi et jeudi.",
+      tableNote: "Appels d'offres du fédéral, du Québec et de la Ville de Toronto encore ouverts pendant au moins 3 jours ouvrables. Mis à jour chaque lundi et jeudi.",
       asOf: "Compté le {d}.",
       colTrade: "Métier", colAll: "Partout au Canada", colOn: "Ontario ou tout le Canada",
       bottom: "Votre premier courriel arrive d'ici une heure, avec les appels d'offres ouverts en ce moment.",

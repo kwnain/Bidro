@@ -64,6 +64,10 @@ def tidy(line, lang="en"):
 
 def _prompt(t, lang, retry=False):
     fr = lang == "fr"
+    fields = ["title", "buyer", "description", "closes_at", "addenda_count", "unspsc_text"]
+    little = t.get("source_id") in ("toronto_bids", "seao")
+    if little:
+        fields.remove("addenda_count")  # these sources don't say
     return (
         "You write two short lines for a small contractor about a public tender.\n"
         + ("Line 1 starts with 'À vérifier :'" if fr else "Line 1 starts with 'Check first:'")
@@ -74,8 +78,11 @@ def _prompt(t, lang, retry=False):
         f"Each line is one sentence of {MAX_WORDS} words or fewer. No prices, no promises, no dashes, "
         "nothing the tender text does not support.\n"
         + ("Write in correct Canadian French: for example 'cet appel d'offres', never 'ce appel'.\n" if fr else "")
+        + ("You only have a summary of this tender, not its documents. Never say or hint that something is missing, "
+           "not required, not mentioned or not issued, such as addenda, a site visit, a licence or a bond. "
+           "In line 1, name one thing worth confirming in the official documents for this kind of work.\n" if little else "")
         + (f"Your last answer was too long. Keep each line under {MAX_WORDS} words.\n" if retry else "")
-        + "\nTender:\n" + json.dumps({k: t.get(k) for k in ("title", "buyer", "description", "closes_at", "addenda_count", "unspsc_text")}, ensure_ascii=False)
+        + "\nTender:\n" + json.dumps({k: t.get(k) for k in fields}, ensure_ascii=False)
     )
 
 

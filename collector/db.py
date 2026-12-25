@@ -126,7 +126,7 @@ def upsert_tender(con, t):
     ).fetchone()
     stamp = now()
     cols = ["buyer", "title", "description", "posting_url", "province", "city", "regions",
-            "unspsc_codes", "unspsc_text", "category", "published_at", "closes_at",
+            "unspsc_codes", "unspsc_text", "category", "language", "published_at", "closes_at",
             "estimated_value_cents", "addenda_count", "content_hash", "status"]
     vals = [j(t[c]) if c in ("regions", "unspsc_codes") else t.get(c) for c in cols]
     if row is None:

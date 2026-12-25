@@ -1,14 +1,14 @@
 # Bidro
 
-> Free email alerts that match small Canadian contractors with open federal government tenders, every Monday and Thursday by 6 a.m.
+> Free email alerts that match small Canadian contractors with open federal, Quebec and City of Toronto tenders, every Monday and Thursday by 6 a.m.
 
-Bidro reads the tenders on CanadaBuys, the Government of Canada's official tender site, and emails each business the ones that fit its trades and provinces. When similar past contracts are published, the match shows the price range they went for. The alerts are free. Bidro earns money from bid help, quoted per project. Bidro is independent and is not part of any government.
+Bidro reads the tenders on CanadaBuys (federal), SEAO (Quebec) and the City of Toronto's open data, and emails each business the ones that fit its trades and provinces. When similar past contracts are published, the match shows the price range they went for. The alerts are free. Bidro earns money from bid help, quoted per project. Bidro is independent and is not part of any government.
 
 ## Pages
 
 - [Home](https://bidro.ca/): What federal contracts sold for in 11 trades, and a sample match.
 - [Past prices](https://bidro.ca/past-prices): What past federal contracts sold for, by trade, with each contract listed.
-- [Government jobs for contractors](https://bidro.ca/government-jobs): How many federal tenders are open now, by trade.
+- [Government jobs for contractors](https://bidro.ca/government-jobs): How many tenders are open now, by trade.
 - [How it works](https://bidro.ca/how-it-works): From sign-up to the bid closing, step by step.
 - [Bid help](https://bidro.ca/bid-help): What is included in paid bid preparation, how it is priced, and who runs Bidro.
 - [Questions](https://bidro.ca/questions): What a public tender is, where federal tenders are posted, and why the alerts are free.
@@ -17,13 +17,13 @@ Bidro reads the tenders on CanadaBuys, the Government of Canada's official tende
 ## French
 
 - [Accueil](https://bidro.ca/fr): Bidro en français.
-- [Contrats publics](https://bidro.ca/fr/contrats-publics): Appels d'offres fédéraux ouverts, par métier.
+- [Contrats publics](https://bidro.ca/fr/contrats-publics): Appels d'offres ouverts, par métier.
 - [Prix passés](https://bidro.ca/fr/prix-passes): Le prix des contrats fédéraux passés, par métier.
 - [Questions](https://bidro.ca/fr/questions): Questions sur les appels d'offres publics.
 
 ## Facts
 
-- Coverage today: federal tenders only. Provinces and cities are not covered yet.
+- Coverage today: federal tenders across Canada, public tenders in Quebec (SEAO) and City of Toronto tenders. Other provinces and cities are not covered yet. Past prices are federal only.
 - Price: alerts are free; bid help is a fixed quote per bid.
 - Languages: English and French.
 - Based in Toronto, Ontario, and run by Mohammed, a bid and project coordinator.

@@ -8,6 +8,7 @@
    breaks ties.
 """
 import re
+import unicodedata
 from datetime import date, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
@@ -68,8 +69,45 @@ def strip_words(words, text):
     return pat.sub(" ", text) if (pat and text) else (text or "")
 
 
+# Toronto and Quebec publish a title and a broad category, not a full description, so the usual
+# "title plus description plus code" sum can't work. Their own word lists (open_data in trades.yaml) decide.
+TITLE_SOURCES = {"toronto_bids", "seao"}
+DESK_TRADES = {"engineering_consulting", "av_it", "printing"}                   # can win professional services
+SUPPLY_TRADES = {"furniture", "signage", "printing", "av_it", "security_systems"}  # can win goods-only contracts
+W_OPEN_TITLE, W_OPEN_CODE = 55, 25
+
+
+def plain(text):
+    """Lower case, no accents, straight apostrophes: how the open_data words are written."""
+    text = unicodedata.normalize("NFD", (text or "").replace("\u2019", "'"))
+    return "".join(c for c in text if not unicodedata.combining(c)).lower()
+
+
+def score_title_source(tender, trade):
+    rules = trade.get("open_data") or {}
+    title, group = plain(tender["title"]), plain(tender.get("unspsc_text"))
+    if find(rules.get("skip") or [], title):
+        return 0, []
+    desk = "services professionnels" in group + " " + title or re.search(r"\b(consult\w*|professional \w+ ?\w* ?services|professional services)\b", title)
+    if desk and trade["id"] not in DESK_TRADES or trade["id"] == "engineering_consulting" and not desk:
+        return 0, []
+    if tender.get("category") == "goods" and trade["id"] not in SUPPLY_TRADES:
+        return 0, []
+    points, reasons = 0, []
+    hit = find(rules.get("words") or [], title)
+    code = [c for c in tender.get("unspsc_codes") or [] if any(c.startswith(p) for p in rules.get("codes") or [])]
+    if hit:
+        points, reasons = W_OPEN_TITLE, ["title: " + ", ".join(hit[:3])]
+    if code:
+        points += W_OPEN_CODE if hit else SEND_LINE
+        reasons.append("code " + code[0])
+    return points, reasons
+
+
 def score_for_trade(tender, trade):
     """Return (points, reasons) for one tender against one trade, before the buyer bonus."""
+    if tender.get("source_id") in TITLE_SOURCES:
+        return score_title_source(tender, trade)
     title = strip_words(trade.get("skip", []), tender["title"])
     desc = strip_words(trade.get("skip", []), tender.get("description") or "")
     code_text = strip_words(trade.get("skip", []), tender.get("unspsc_text") or "")
@@ -166,6 +204,11 @@ def prefs_for(con, business_id):
     return p
 
 
+# A source that gets switched off stops showing up at once, even with its tenders still stored.
+OPEN_TENDERS = ("select * from tenders where status='open' "
+                "and source_id not in (select id from sources where status<>'on')")
+
+
 def run_for_business(con, business_id, today=None, save=True):
     """Match open tenders that are new or changed since this business last saw them."""
     today = today or date.today()
@@ -176,7 +219,7 @@ def run_for_business(con, business_id, today=None, save=True):
     seen = {r["tender_id"]: r["created_at"] for r in con.execute(
         "select tender_id, created_at from matches where business_id=?", (business_id,))}
     picked = []
-    for row in con.execute("select * from tenders where status='open'"):
+    for row in con.execute(OPEN_TENDERS):
         t = tender_from_row(row)
         matched_at = seen.get(t["id"])
         if matched_at and t["last_changed_at"] <= matched_at:
@@ -208,7 +251,7 @@ def open_counts(con, today):
     Returns {"total": n, "trades": {code: {"all": n, "on": n}}} where "on" counts Ontario or Canada-wide."""
     trades = load_trades()
     out, seen = {}, set()
-    for row in con.execute("select * from tenders where status='open'"):
+    for row in con.execute(OPEN_TENDERS):
         t = tender_from_row(row)
         if hard_filter(t, {}, today):
             continue
