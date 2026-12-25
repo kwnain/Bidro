@@ -107,7 +107,7 @@
 
 /* Sign-up. The panel sits beside the form, or on phones between the picks and the details. */
 .v2 .su-h1 { margin-bottom: 16px; }
-.su-sub { margin-top: 0; }
+.v2 .su-sub { margin-top: 0; max-width: 34em; text-wrap: balance; }
 .su { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 48px 64px; align-items: start; margin-top: clamp(28px, 4vw, 44px); }
 .su-work { display: grid; gap: 44px; }
 .su-you { grid-column: 1; border-top: 4px solid var(--ink); }
@@ -129,15 +129,16 @@
 .su-panel p { margin: 0; }
 .su-panel ul, .su-panel ol { list-style: none; margin: 0; padding: 0; }
 .su-panel ul li { padding: 14px 0; border-top: 1px solid #444; }
-.su-panel ul b { display: block; font-size: 16px; }
-.su-panel ul span { display: block; font: 700 26px/1.1 var(--head); margin: 4px 0; }
-.su-panel ul small { display: block; font-size: 15px; line-height: 1.4; color: #c9c9c9; }
+.su-panel ul b { display: block; font-size: 18px; }
+.su-panel ul em { display: block; font-style: normal; font-size: 15px; }
+.su-panel ul span { display: block; font: 700 30px/1.1 var(--head); margin: 2px 0 0; text-wrap: balance; }
+.su-panel ul small { display: block; margin-top: 10px; font-size: 15px; line-height: 1.4; color: #c9c9c9; }
 .su-panel ol { margin-top: 20px; padding-top: 14px; border-top: 4px solid var(--red); font-size: 15px; }
 .su-panel ol li { padding: 5px 0; color: #dcdcdc; }
 .su-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; align-items: end; }
 .su-two:first-of-type { align-items: start; }
 .su-l { display: block; font: 700 15px var(--body); margin-bottom: 8px; }
-.su .picks label { flex: 0 1 auto; }
+.su-two .picks span { min-height: 52px; }
 .consent { display: flex; gap: 12px; align-items: flex-start; padding: 16px; margin-top: 8px; background: var(--tint); cursor: pointer; }
 .su-err { color: var(--red); font-weight: 600; margin: 8px 0 0; }
 .su-err:empty { display: none; }
