@@ -76,7 +76,8 @@ def _prompt(t, lang, retry=False):
         + ("Line 2 starts with 'Notre avis :'" if fr else "Line 2 starts with 'Our note:'")
         + " and says in plain words whether it looks worth a look, and why.\n"
         f"Each line is one sentence of {MAX_WORDS} words or fewer. No prices, no promises, no dashes, "
-        "nothing the tender text does not support.\n"
+        "nothing the tender text does not support. Never say something isn't needed or doesn't exist "
+        "(a site visit, a bond, a licence, addenda) unless the text says so.\n"
         + ("Write in correct Canadian French: for example 'cet appel d'offres', never 'ce appel'.\n" if fr else "")
         + ("You only have a summary of this tender, not its documents. Never say or hint that something is missing, "
            "not required, not mentioned or not issued, such as addenda, a site visit, a licence or a bond. "

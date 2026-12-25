@@ -51,7 +51,9 @@ def test_toronto_title_drops_the_legal_opening():
 @pytest.mark.parametrize("change", [
     {"Submission Deadline": "2024-10-01"}, {"RFx (Solicitation) Type": "OTP"}, {"RFx (Solicitation) Type": "RFI"},
     {"Solicitation Document Description": "Please see Ariba event for details"},
-    {"Solicitation Document Description": "Paving. Only suppliers who prequalified may bid."}])
+    {"Solicitation Document Description": "Paving. Only suppliers who prequalified may bid."},
+    {"Solicitation Document Description": "Arena repairs. This RFT is open only to the following firms pre-qualified under RFSQ 1"},
+    {"Solicitation Document Description": "Park design. Only those Suppliers that were pre-qualified shall be considered."}])
 def test_toronto_leaves_out_what_nobody_can_bid_on(change):
     assert opendata.parse_toronto(json.dumps([toronto_row(**change)]), DAY) == []
 

@@ -73,7 +73,7 @@ _TAIL = re.compile(r"\s*(?:,? as further (?:described|explained) in\b.*|,? on an
                    r"\bthis request for\b.*|\ball work is located at\b.*|\bwith an address at\b.*)$", re.I)
 _NO_TITLE = re.compile(r"^(?:please see ariba|it is the intention of the city|to prospective)", re.I)
 # Only firms already on the city's list can bid on these
-_CLOSED_LIST = re.compile(r"only (?:the )?suppliers who pre-?qualif|following pre-?qualified suppliers", re.I)
+_CLOSED_LIST = re.compile(r"\bonly\b[^.]{0,60}\bpre-?\s?qualif|following pre-?\s?qualified (?:suppliers|firms)", re.I)
 
 
 def toronto_title(desc, limit=110):
