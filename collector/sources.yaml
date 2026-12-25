@@ -32,6 +32,14 @@
   credit_line: "Source : SEAO, données ouvertes, licence CC BY 4.0."
   terms_note: CC BY 4.0, credit required. Phase 8.
 
+- id: toronto_bids
+  name: City of Toronto open solicitations
+  url: https://open.toronto.ca/dataset/tobids-all-open-solicitations/
+  method: open_data
+  status: "off"   # allowed, but the collector can't read it yet
+  credit_line: "Contains information licensed under the Open Government Licence - Toronto."
+  terms_note: Open Government Licence - Toronto, updated daily. Holds old rows too, so filter on Submission Deadline.
+
 - id: merx
   name: MERX
   url: ""   # to confirm

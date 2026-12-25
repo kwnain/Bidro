@@ -81,7 +81,8 @@ Also before strangers (not friends): real privacy/terms text and a Quebec French
 - Bid help page booking link and quote tracker (phase 7)
 - Privacy and terms wording (needs real legal text)
 - Quebec French proofread
-- Permission requests to the 8 sites that need them (on hold)
+- Permission requests: 7 drafts ready in docs/permission-emails.md, none sent, waiting for Mohammed's yes on each (Toronto dropped off, see DECISIONS 2026-12-25)
+- Toronto open bids (open data, no permission needed) and SEAO (Quebec) are both allowed and still off
 
 ## New site live (2026-12-23)
 
