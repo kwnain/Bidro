@@ -1,6 +1,6 @@
 # Permission emails
 
-Drafts written 2026-12-25. **Nothing has been sent.** Each one goes out only after Mohammed says yes.
+Drafts written 2026-12-25. **On hold: Mohammed decided the same day not to contact these sites yet.** Nothing has been sent. The sites stay blocked and we don't collect from them.
 
 Send from hello@bidro.ca if possible, so replies come to Bidro. Keep every written answer. A source stays blocked in collector/sources.yaml until its permission arrives in writing.
 

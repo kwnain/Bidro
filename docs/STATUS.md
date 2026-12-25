@@ -81,8 +81,13 @@ Also before strangers (not friends): real privacy/terms text and a Quebec French
 - Bid help page booking link and quote tracker (phase 7)
 - Privacy and terms wording (needs real legal text)
 - Quebec French proofread
-- Permission requests: 7 drafts ready in docs/permission-emails.md, none sent, waiting for Mohammed's yes on each (Toronto dropped off, see DECISIONS 2026-12-25)
-- Toronto open bids (open data, no permission needed) and SEAO (Quebec) are both allowed and still off
+- Permission emails: on hold, not sent (Mohammed, 2026-12-25). Drafts in docs/permission-emails.md
+- More jobs without asking anyone, measured 2026-12-25 (none built yet):
+  - SEAO, Quebec: 1,225 open jobs from the last 6 weekly files (407 construction works), CC BY 4.0, direct links to postings, UNSPSC codes. New file about once a week, seen on Mondays, so it can miss short deadlines. Titles are in French. Weekly files are about 20 MB
+  - Toronto: 46 open, Open Government Licence - Toronto, daily
+  - Small towns with tender feeds or public tender pages on their own sites (Kelowna, Saanich, Saint John and others): check each site's terms and robots.txt first
+  - Ruled out: Winnipeg's bid dataset (last updated October 2024)
+  - Past prices: Toronto awards, Nova Scotia awards (OGL Nova Scotia) and SEAO contracts are open data
 
 ## New site live (2026-12-23)
 
