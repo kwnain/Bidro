@@ -85,6 +85,7 @@ Also before strangers (not friends): real privacy/terms text and a Quebec French
 
 ## New site live (2026-12-23)
 
+- Sign-up page redesigned 2026-12-25 (web/src/components/Signup.astro): trade first, live panel, a message beside each missed question, and nothing typed is lost if saving fails.
 - Live on bidro.ca: price lookup home page, past-prices pages for 11 trades, and every other page redesigned, EN/FR. The sign-up form now says what went wrong when a sign-up fails.
 - Emails use the strict price filter (collector/prices.py).
 - To test changes before they go live: push a branch, then open https://BRANCH.bidro-cqj.pages.dev.
